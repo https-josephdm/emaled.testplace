@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>EMALED</title>
+<title>EMALED Iberia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;400;600&display=swap">
 <style>
 /* Layout concept: a dark "light field" hero over calm, pale clinical pages; one blue accent, silver hairlines, generous space. */
@@ -336,7 +337,7 @@ h1,h2,h3{letter-spacing:-.025em}
 .pwr-mini{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:background .3s,color .3s,box-shadow .3s,border-color .3s}
 .pwr-mini svg{width:18px;height:18px}
 .pwr-mini[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent),0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}
-@media (max-width:520px){.pwr-mini{display:none}}
+
 .pwr{position:absolute;top:8px;right:8px;z-index:3;display:inline-flex;align-items:center;gap:10px;font:600 .74rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--hero-ink);background:rgba(7,26,51,.55);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px 7px 8px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .pwr .sw{width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.2);position:relative;transition:background .3s}
 .pwr .sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
@@ -445,7 +446,6 @@ img,svg,canvas,video{max-width:100%}
   .lang button{padding:4px 6px;font-size:.68rem;min-height:30px;min-width:28px}
   .hero{padding-top:calc(48px + 76px);padding-bottom:44px}
   .page-head{padding-top:calc(40px + 76px);padding-bottom:40px}
-  .pwr-mini{display:none}
   .hero h1{font-size:clamp(2.1rem,10.5vw,2.8rem);line-height:1.14;padding-bottom:.08em;margin:12px 0 16px;overflow-wrap:break-word;hyphens:auto}
   .page-head h1{font-size:clamp(1.9rem,9vw,2.6rem);overflow-wrap:break-word;hyphens:auto}
   h2{font-size:clamp(1.55rem,7vw,2rem)}
@@ -521,6 +521,31 @@ img,svg,canvas,video{max-width:100%}
   .scrolly .stage{height:70vh}
   .step{min-height:80vh}
 }
+
+/* v7b: dark lamp header on every page + light switch */
+.page-head.on-dark{background:radial-gradient(120% 120% at 80% 0%,var(--hero-bg2),var(--hero-bg) 62%);color:var(--hero-ink);isolation:isolate;padding-bottom:clamp(40px,6vw,72px)}
+.page-head.on-dark::before{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);z-index:-1;opacity:.8}
+.page-head.on-dark::after{content:"";position:absolute;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(90px);background:#1f6fd1;top:-180px;right:-120px;opacity:.45;pointer-events:none;transition:opacity .9s ease}
+.page-head.on-dark .eyebrow{color:var(--blue)}
+.page-head.on-dark h1{background:linear-gradient(100deg,#fff 15%,#9cc7f5 55%,#fff 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em;overflow-wrap:break-word}
+.page-head.on-dark p{color:var(--hero-muted)}
+.page-head .hero-dim{z-index:-1}
+.lamp-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;transition:opacity .9s ease;overflow:hidden}
+.lamp-glow .cone{position:absolute;top:0;right:9%;width:min(46vw,340px);height:100%;background:linear-gradient(180deg,rgba(207,228,255,.5),rgba(125,179,232,.04) 92%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:blur(1px)}
+.lamp-glow .pool{position:absolute;bottom:-26px;right:calc(9% - 10px);width:min(52vw,380px);height:56px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,241,255,.75),rgba(125,179,232,.25) 60%,transparent);border:1px dashed rgba(168,186,210,.45)}
+body.lamp-off .lamp-glow{opacity:.06}
+body.lamp-off .page-head.on-dark::after{opacity:.05}
+.pwr.pwr-inline{position:static;display:inline-flex;margin-top:24px;min-height:44px}
+@media (max-width:640px){
+  .lamp-glow .cone{right:-6%;width:62vw;opacity:.8}
+  .lamp-glow .pool{right:-8%;width:68vw}
+  .pwr-mini{display:grid;width:34px;height:34px}
+  .pwr-mini svg{width:16px;height:16px}
+  .head-in{gap:6px}
+  .lang button{padding:4px 5px;min-width:24px;font-size:.64rem}
+  .menu-btn{padding:6px 10px}
+}
+@media (max-width:360px){.pwr-mini{width:30px;height:30px}.lang button{min-width:22px;padding:4px 4px}}
 </style>
 
 <div class="progress" id="prog" aria-hidden="true"></div>
@@ -649,7 +674,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- ABOUT -->
 <div class="view" data-view="about">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_about"></span><h1 data-i18n="about_h"></h1><p data-i18n="about_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_about"></span><h1 data-i18n="about_h"></h1><p data-i18n="about_lead"></p></div></section>
   <section class="band wrap">
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
       <div style="display:grid;gap:18px">
@@ -688,7 +713,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- PRODUCTS -->
 <div class="view" data-view="products">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="prod_h"></h1><p data-i18n="prod_p"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="prod_h"></h1><p data-i18n="prod_p"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div class="filters" id="filters" role="group">
       <button data-f="all" aria-pressed="true" data-i18n="f_all"></button>
@@ -716,7 +741,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- OPERATING -->
 <div class="view" data-view="operating-lights">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_operating"></h1><p data-i18n="op_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_operating"></h1><p data-i18n="op_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div id="opSeries"></div>
     <div class="spec-card">
@@ -751,7 +776,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- EXAMINATION -->
 <div class="view" data-view="examination-lights">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_examination"></h1><p data-i18n="ex_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_examination"></h1><p data-i18n="ex_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div id="exSeries"></div>
     <div class="spec-card">
@@ -769,7 +794,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- CEILING -->
 <div class="view" data-view="ceiling-systems">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_ceiling"></h1><p data-i18n="ce_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_products"></span><h1 data-i18n="nav_ceiling"></h1><p data-i18n="ce_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div class="grid">
       <div class="feat"><div class="ph wide" style="border:0;border-radius:0"><svg viewBox="0 0 120 90" fill="none" stroke="currentColor" style="color:var(--ph-ink)"><rect x="40" y="10" width="40" height="10"/><path d="M60 20v40M60 36h30v6M44 60h32v8H44z"/></svg><figcaption><span data-i18n="ph_label"></span><span>DVE DIN</span></figcaption></div><div class="body"><h3>DIN</h3><p data-i18n="ce_din"></p></div></div>
@@ -809,7 +834,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- TECHNOLOGY -->
 <div class="view" data-view="technology">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_tech"></span><h1 data-i18n="tech_h"></h1><p data-i18n="tech_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_tech"></span><h1 data-i18n="tech_h"></h1><p data-i18n="tech_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div class="compare">
       <div class="card"><span class="eyebrow" data-i18n="t_ref_k"></span><h3 data-i18n="t_ref_h"></h3>
@@ -863,7 +888,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- SERVICES -->
 <div class="view" data-view="services">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_services"></span><h1 data-i18n="svc_h"></h1><p data-i18n="svc_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_services"></span><h1 data-i18n="svc_h"></h1><p data-i18n="svc_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
       <div class="card"><h3 data-i18n="svc1_t"></h3><p data-i18n="svc1_p"></p></div>
@@ -877,7 +902,7 @@ img,svg,canvas,video{max-width:100%}
 
 <!-- CONTACT -->
 <div class="view" data-view="contact">
-  <section class="page-head full"><div class="wrap"><span class="eyebrow" data-i18n="nav_contact"></span><h1 data-i18n="ct_h"></h1><p data-i18n="ct_lead"></p></div></section>
+  <section class="page-head full on-dark"><div class="hero-dim" aria-hidden="true"></div><div class="lamp-glow" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div><div class="wrap"><span class="eyebrow" data-i18n="nav_contact"></span><h1 data-i18n="ct_h"></h1><p data-i18n="ct_lead"></p></div></section>
   <section class="band wrap" style="padding-top:40px">
     <div class="contact-grid">
       <div class="kv">
