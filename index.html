@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>EMALED® — Surgical & Examination Lighting</title>
+    <meta name="description" content="EMALED® medical LED surgical and examination lighting systems, ceiling supply units, and technical documentation." />
+    <meta property="og:title" content="EMALED® — Surgical & Examination Lighting" />
+    <meta property="og:description" content="EMALED® medical LED surgical and examination lighting systems, ceiling supply units, and technical documentation." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" sizes="128x128" type="image/png" href="/images/favicon.png" />
+    <link rel="shortcut icon" type="image/png" href="emaled_icon.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@300;400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
+    />
+    <link rel="stylesheet" href="/src/emaled.css" />
+  </head>
+  <body data-page="home">
+    <div class="progress" id="prog" aria-hidden="true"></div>
+    <header class="site-head">
+      <div class="head-in">
+        <a class="brand" href="index.html" aria-label="EMALED Iberia"
+          ><img
+            class="logo logo-light"
+            src="/images/logo-light.png"
+            alt="EMALED, exclusive distributor for Spain and Portugal"
+            width="900"
+            height="447" /><img
+            class="logo logo-dark"
+            src="/images/logo-dark.png"
+            alt=""
+            aria-hidden="true"
+            width="900"
+            height="447"
+        /></a>
+        <button
+          class="menu-btn"
+          id="menuBtn"
+          aria-expanded="false"
+          aria-controls="nav"
+          data-i18n="menu"
+        ></button>
+        <nav class="nav" id="nav" aria-label="Main">
+          <a href="index.html" data-route="home" data-i18n="nav_home"></a>
+          <a href="about.html" data-route="about" data-i18n="nav_about"></a>
+          <div class="has-sub">
+            <button
+              class="sub-t"
+              type="button"
+              data-i18n="nav_products"
+            ></button>
+            <div class="sub">
+              <a href="products.html" data-route="products" data-i18n="nav_all"></a>
+              <a
+                href="operating-lights.html"
+                data-route="operating-lights"
+                data-i18n="nav_operating"
+              ></a>
+              <a
+                href="examination-lights.html"
+                data-route="examination-lights"
+                data-i18n="nav_examination"
+              ></a>
+              <a
+                href="ceiling-systems.html"
+                data-route="ceiling-systems"
+                data-i18n="nav_ceiling"
+              ></a>
+            </div>
+          </div>
+          <a
+            href="technology.html"
+            data-route="technology"
+            data-i18n="nav_tech"
+          ></a>
+          <a
+            href="certification.html"
+            data-route="certification"
+            data-i18n="nav_cert"
+          ></a>
+          <a
+            href="services.html"
+            data-route="services"
+            data-i18n="nav_services"
+          ></a>
+          <a
+            href="downloads.html"
+            data-route="downloads"
+            data-i18n="nav_downloads"
+          ></a>
+          <div class="has-sub">
+            <a href="contact.html" data-route="contact" data-i18n="nav_contact"></a>
+            <div class="sub">
+              <a
+                href="directions.html"
+                data-route="directions"
+                data-i18n="nav_dir"
+              ></a>
+              <a
+                href="sales-partner.html"
+                data-route="sales-partner"
+                data-i18n="nav_partner"
+              ></a>
+            </div>
+          </div>
+        </nav>
+        <button class="pwr-mini" type="button" data-pwr aria-pressed="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"
+            /></svg
+          ><span class="sr -t" data-i18n="pwr_on"></span
+          ><span class="sr off-t" data-i18n="pwr_off"></span>
+        </button>
+        <!-- WhatsApp: replace 490000000000 with the real number (country code + number, digits only) -->
+        <a
+          class="nav-wa"
+          href="https://wa.me/490000000000?text=Hello%20EMALED%2C%20I%27d%20like%20more%20information."
+          target="_blank"
+          rel="noopener"
+          aria-label="WhatsApp"
+          title="WhatsApp"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+            />
+          </svg>
+        </a>
+        <div class="lang-dd" id="langDD">
+          <button
+            class="lang-cur"
+            id="langCur"
+            type="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label="Language"
+          >
+            <span class="lang-cur-flag"></span
+            ><span class="lang-cur-code">EN</span>
+            <svg
+              class="chev"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div class="lang" role="group" aria-label="Language">
+            <button data-lang="es" aria-pressed="false">
+              <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#aa151b" />
+                <rect y="4" width="24" height="8" fill="#f1bf00" /></svg
+              ><span>Español</span>
+            </button>
+            <button data-lang="pt" aria-pressed="false">
+              <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#f00" />
+                <rect width="9.6" height="16" fill="#060" />
+                <circle
+                  cx="9.6"
+                  cy="8"
+                  r="2.8"
+                  fill="#ffd200"
+                  stroke="#f00"
+                  stroke-width=".7"
+                /></svg
+              ><span>Português</span>
+            </button>
+            <button data-lang="en" aria-pressed="false">
+              <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#012169" />
+                <path
+                  d="M0 0 24 16M24 0 0 16"
+                  stroke="#fff"
+                  stroke-width="3.2"
+                />
+                <path
+                  d="M0 0 24 16M24 0 0 16"
+                  stroke="#c8102e"
+                  stroke-width="1.2"
+                />
+                <path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5.2" />
+                <path
+                  d="M12 0v16M0 8h24"
+                  stroke="#c8102e"
+                  stroke-width="3"
+                /></svg
+              ><span>English</span>
+            </button>
+            <button data-lang="de" aria-pressed="false">
+              <svg class="flag" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#ffce00" />
+                <rect width="24" height="10.67" fill="#d00" />
+                <rect width="24" height="5.33" fill="#000" /></svg
+              ><span>Deutsch</span>
+            </button>
+          </div>
+        </div>
+        <a class="nav-cta" href="contact.html"
+          ><span data-i18n="get_touch"></span
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" /></svg
+        ></a>
+      </div>
+    </header>
+    <main id="main">
+<div class="view on" data-view="home">
+        <section class="hero full on-dark">
+          <div class="hero-dim" aria-hidden="true"></div>
+          <div class="wrap">
+            <div class="hero-grid">
+              <div>
+                <span class="eyebrow" data-i18n="hero_eyebrow"></span>
+                <h1 data-i18n="hero_h"></h1>
+                <p class="lead" data-i18n="hero_p"></p>
+                <div class="cta">
+                  <a class="btn" href="products.html" data-i18n="cta_range"></a>
+                  <a
+                    class="btn ghost"
+                    href="contact.html"
+                    data-i18n="cta_quote"
+                  ></a>
+                </div>
+              </div>
+              <div class="hero-fig">
+                <button type="button" class="pwr" data-pwr aria-pressed="true">
+                  <span class="sw"><i></i></span
+                  ><span class="on-t" data-i18n="pwr_on"></span
+                  ><span class="off-t" data-i18n="pwr_off"></span></button
+                ><canvas
+                  id="heroCanvas"
+                  class="gl"
+                  tabindex="0"
+                  role="img"
+                  aria-label="Interactive 3D EMALED operating light. Drag or use arrow keys to rotate."
+                ></canvas
+                ><span class="hint" data-i18n="hint_drag"></span>
+                <svg class="fb" aria-hidden="true" viewBox="0 0 480 440">
+                  <defs>
+                    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0"
+                        stop-color="#cfe4ff"
+                        stop-opacity=".62"
+                      />
+                      <stop
+                        offset="1"
+                        stop-color="#7db3e8"
+                        stop-opacity=".06"
+                      />
+                    </linearGradient>
+                    <radialGradient id="pool" cx=".5" cy=".5" r=".5">
+                      <stop offset="0" stop-color="#e6f1ff" stop-opacity=".9" />
+                      <stop
+                        offset=".6"
+                        stop-color="#7db3e8"
+                        stop-opacity=".3"
+                      />
+                      <stop offset="1" stop-color="#7db3e8" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <polygon
+                    points="190,92 290,92 380,330 100,330"
+                    fill="url(#cone)"
+                  />
+                  <ellipse
+                    cx="240"
+                    cy="338"
+                    rx="170"
+                    ry="40"
+                    fill="url(#pool)"
+                  />
+                  <ellipse
+                    cx="240"
+                    cy="338"
+                    rx="170"
+                    ry="40"
+                    fill="none"
+                    stroke="#a8bad2"
+                    stroke-width="1"
+                    stroke-dasharray="4 5"
+                  />
+                  <ellipse
+                    cx="240"
+                    cy="338"
+                    rx="88"
+                    ry="21"
+                    fill="none"
+                    stroke="#f2f6fb"
+                    stroke-width="1.2"
+                  />
+
+                  <g
+                    font-family="Manrope,sans-serif"
+                    font-size="12"
+                    fill="#a8bad2"
+                  >
+                    <text x="420" y="342" text-anchor="end">&#216; 35 cm</text>
+                    <text x="326" y="372" fill="#f2f6fb">&#216; 18 cm</text>
+                  </g>
+                  <text
+                    x="240"
+                    y="418"
+                    text-anchor="middle"
+                    font-family="Manrope,sans-serif"
+                    font-size="11"
+                    letter-spacing="2"
+                    fill="#a8bad2"
+                    data-i18n="hero_field"
+                    class="svg-i18n"
+                  ></text>
+                </svg>
+              </div>
+            </div>
+            <div class="stats">
+              <div><b>2006</b><span data-i18n="stat1"></span></div>
+              <div>
+                <b data-count="60" data-suffix="+">60+</b
+                ><span data-i18n="stat2"></span>
+              </div>
+              <div><b>ISO 13485</b><span data-i18n="stat3"></span></div>
+              <div><b>EU 2017/745</b><span data-i18n="stat4"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="marquee full" aria-hidden="true">
+          <div class="track">
+            <span>ISO 13485</span><span>EU 2017/745</span><span>MPDG</span
+            ><span>Hybrid LED</span><span>Full HD</span><span>4K</span
+            ><span>DIN · BS · AFNOR</span><span>Obernburg am Main</span
+            ><span>Since 2006</span><span>ISO 13485</span
+            ><span>EU 2017/745</span><span>MPDG</span><span>Hybrid LED</span
+            ><span>Full HD</span><span>4K</span><span>DIN · BS · AFNOR</span
+            ><span>Obernburg am Main</span><span>Since 2006</span>
+          </div>
+        </div>
+
+        <section class="band wrap">
+          <div class="sec-head">
+            <span class="eyebrow" data-i18n="nav_products"></span>
+            <h2 data-i18n="home_feat_h"></h2>
+            <p data-i18n="home_feat_p"></p>
+          </div>
+          <div class="grid" id="homeFeatured"></div>
+        </section>
+
+        <section class="band wrap" style="padding-top: 0">
+          <div class="sec-head">
+            <span class="eyebrow" data-i18n="nav_tech"></span>
+            <h2 data-i18n="home_tech_h"></h2>
+          </div>
+          <div class="scrolly" id="scrolly">
+            <div class="stage">
+              <canvas
+                id="storyCanvas"
+                class="gl"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive 3D EMALED operating light. Drag or use arrow keys to rotate."
+              ></canvas>
+              <svg
+                class="fb"
+                id="storyFb"
+                viewBox="0 0 300 300"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="150"
+                  cy="150"
+                  r="140"
+                  fill="none"
+                  stroke="#a8bad2"
+                  stroke-dasharray="4 5"
+                />
+                <circle
+                  id="storyFbC"
+                  cx="150"
+                  cy="150"
+                  r="72"
+                  fill="#cfe4ff"
+                  fill-opacity=".6"
+                  stroke="#fff"
+                  stroke-width="1.5"
+                />
+              </svg>
+              <button type="button" class="pwr" data-pwr aria-pressed="true">
+                <span class="sw"><i></i></span
+                ><span class="on-t" data-i18n="pwr_on"></span
+                ><span class="off-t" data-i18n="pwr_off"></span>
+              </button>
+              <div class="readout">
+                <b id="stOut">18 cm</b><span data-i18n="lab_k"></span>
+              </div>
+            </div>
+            <div class="steps">
+              <div class="step on" data-field="18">
+                <span class="num">01</span
+                ><span class="eyebrow" data-i18n="t_ref_k"></span>
+                <h3 data-i18n="t_ref_h"></h3>
+                <p data-i18n="t_ref1"></p>
+                <p data-i18n="t_ref2"></p>
+              </div>
+              <div class="step" data-field="35">
+                <span class="num">02</span
+                ><span class="eyebrow" data-i18n="t_len_k"></span>
+                <h3 data-i18n="t_len_h"></h3>
+                <p data-i18n="t_len1"></p>
+                <p data-i18n="t_len2"></p>
+              </div>
+              <div class="step" data-field="26">
+                <span class="num">03</span
+                ><span class="eyebrow" data-i18n="story_k3"></span>
+                <h3 data-i18n="ft6"></h3>
+                <p data-i18n="home_tech_p"></p>
+                <a
+                  class="more-link"
+                  href="technology.html"
+                  data-i18n="learn_more"
+                ></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="band wrap" style="padding-top: 0">
+          <div class="sec-head">
+            <span class="eyebrow">EMALED</span>
+            <h2 data-i18n="home_why_h"></h2>
+          </div>
+          <div class="why">
+            <div>
+              <h4 data-i18n="why1_t"></h4>
+              <p data-i18n="why1_p"></p>
+            </div>
+            <div>
+              <h4 data-i18n="why2_t"></h4>
+              <p data-i18n="why2_p"></p>
+            </div>
+            <div>
+              <h4 data-i18n="why3_t"></h4>
+              <p data-i18n="why3_p"></p>
+            </div>
+            <div>
+              <h4 data-i18n="why4_t"></h4>
+              <p data-i18n="why4_p"></p>
+            </div>
+            <div>
+              <h4 data-i18n="why5_t"></h4>
+              <p data-i18n="why5_p"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="band wrap" style="padding-top: 0">
+          <div class="grid">
+            <div class="card">
+              <span class="eyebrow" data-i18n="nav_services"></span>
+              <h3 data-i18n="home_svc_h"></h3>
+              <p data-i18n="home_svc_p"></p>
+              <a class="more-link" href="services.html" data-i18n="learn_more"></a>
+            </div>
+            <div class="card">
+              <span class="eyebrow" data-i18n="nav_tech"></span>
+              <h3 data-i18n="home_tech_h"></h3>
+              <p data-i18n="home_tech_p"></p>
+              <a
+                class="more-link"
+                href="technology.html"
+                data-i18n="learn_more"
+              ></a>
+            </div>
+            <div class="card">
+              <span class="eyebrow" data-i18n="nav_ceiling"></span>
+              <h3 data-i18n="home_ceil_h"></h3>
+              <p data-i18n="home_ceil_p"></p>
+              <a
+                class="more-link"
+                href="ceiling-systems.html"
+                data-i18n="learn_more"
+              ></a>
+            </div>
+          </div>
+        </section>
+
+        <section class="cta-band full on-dark">
+          <div class="cta-in">
+            <div>
+              <h2 data-i18n="home_cta_h"></h2>
+              <p data-i18n="home_cta_p"></p>
+            </div>
+            <a class="btn" href="contact.html" data-i18n="cta_quote"></a>
+          </div>
+        </section>
+      </div>
+
+      <!-- ABOUT -->
+    </main>
+    <footer class="foot full">
+      <img
+        class="foot-bg"
+        src="pictures/footer.jpg"
+        alt=""
+        width="1930"
+        height="649"
+        loading="lazy"
+      />
+      <div class="foot-shade" aria-hidden="true"></div>
+      <div class="foot-in">
+        <div>
+          <img
+            class="logo-foot"
+            src="/images/logo-foot.png"
+            alt="EMALED"
+            width="900"
+            height="447"
+          /><span data-i18n="foot_about"></span>
+        </div>
+        <div>
+          <b data-i18n="nav_products"></b
+          ><a href="operating-lights.html" data-i18n="nav_operating"></a
+          ><a href="examination-lights.html" data-i18n="nav_examination"></a
+          ><a href="ceiling-systems.html" data-i18n="nav_ceiling"></a>
+        </div>
+        <div>
+          <b data-i18n="foot_co"></b><a href="about.html" data-i18n="nav_about"></a
+          ><a href="technology.html" data-i18n="nav_tech"></a
+          ><a href="services.html" data-i18n="nav_services"></a
+          ><a href="certification.html" data-i18n="nav_cert"></a
+          ><a href="contact.html" data-i18n="nav_contact"></a>
+        </div>
+        <div>
+          <b data-i18n="foot_legal"></b
+          ><a href="downloads.html" data-i18n="foot_dl"></a
+          ><a href="privacy.html" data-i18n="foot_priv"></a
+          ><a href="imprint.html" data-i18n="foot_imp"></a>
+        </div>
+        <div class="small" data-i18n="foot_tm"></div>
+      </div>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module" src="/src/emaled.ts"></script>
+  </body>
+</html>
