@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf8" />
     <meta
@@ -4087,6 +4087,21 @@
         .nav-wa{width:38px;height:38px}
         .lang-cur{min-height:38px;padding:6px 8px}
         .lang-cur .chev{width:12px;height:12px}
+      }
+      /* header photo (same treatment as the footer) */
+      .hero.on-dark,.page-head.on-dark{
+        background:
+          linear-gradient(90deg,rgba(4,14,30,.9) 0%,rgba(4,14,30,.72) 48%,rgba(4,14,30,.5) 100%),
+          linear-gradient(180deg,rgba(4,14,30,.35) 0%,rgba(4,14,30,0) 30%,rgba(4,14,30,.55) 100%),
+          url("pictures/header.jpg") center 30% / cover no-repeat,
+          var(--hero-bg)}
+      @media (max-width:640px){
+        /* portrait screens: show the photo as a band at the top that fades into the page colour */
+        .hero.on-dark,.page-head.on-dark{
+          background:
+            linear-gradient(180deg,rgba(4,14,30,.6) 0,rgba(4,14,30,.5) 190px,#071a33 500px) top / 100% 500px no-repeat,
+            url("pictures/header.jpg") 60% 0 / auto 500px no-repeat,
+            #071a33}
       }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
