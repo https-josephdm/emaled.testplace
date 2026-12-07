@@ -4061,6 +4061,9 @@
       .nav-wa:hover{background:#1ebe5b;box-shadow:0 6px 18px rgba(37,211,102,.45);transform:translateY(-1px)}
       @media (min-width:981px){.nav a,.nav .sub-t{white-space:nowrap}}
       @media (max-width:520px){.nav-wa{width:36px;height:36px}.nav-wa svg{width:20px;height:20px}}
+      /* keep the logo from being squeezed by the flex row */
+      .brand{flex:none;min-width:0}
+      .brand img.logo{width:auto;max-width:none;flex:none;object-fit:contain}
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
