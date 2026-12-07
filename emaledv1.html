@@ -3954,6 +3954,12 @@
       .foot-shade{position:absolute;inset:0;z-index:-1;
         background:linear-gradient(180deg,rgba(7,26,51,.9),rgba(7,26,51,.72) 40%,rgba(7,26,51,.88))}
       .foot-in,.foot::after{position:relative}
+      /* v9: smoother page transitions (fade out, then ease in) */
+      .view.on{animation:viewIn .7s cubic-bezier(.22,.8,.24,1) both}
+      .view.on.leaving{animation:viewOut .24s ease-in both;pointer-events:none}
+      @keyframes viewIn{from{opacity:0;translate:0 22px;filter:blur(4px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+      @keyframes viewOut{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -8px}}
+      @media (prefers-reduced-motion:reduce){.view.on,.view.on.leaving{animation:none}}
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
@@ -6070,11 +6076,15 @@
           "downloads",
           "contact",
         ];
+        var swapT,
+          reduceMotion = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         function route() {
           var h = (location.hash || "").replace("#", "");
           if (ROUTES.indexOf(h) < 0) h = "home";
-          document.querySelectorAll(".view").forEach(function (v) {
-            v.classList.toggle("on", v.getAttribute("data-view") === h);
+          clearTimeout(swapT);
+          document.querySelectorAll(".view.leaving").forEach(function (v) {
+            v.classList.remove("leaving");
           });
           document.querySelectorAll("[data-route]").forEach(function (a) {
             a.classList.toggle("on", a.getAttribute("data-route") === h);
@@ -6083,7 +6093,23 @@
           document
             .getElementById("menuBtn")
             .setAttribute("aria-expanded", "false");
-          window.scrollTo(0, 0);
+          function show() {
+            document.querySelectorAll(".view").forEach(function (v) {
+              v.classList.toggle("on", v.getAttribute("data-view") === h);
+            });
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          }
+          var cur = document.querySelector(".view.on");
+          if (!cur || reduceMotion || cur.getAttribute("data-view") === h) {
+            show();
+            return;
+          }
+          /* fade the old page out, then swap and fade the new one in */
+          cur.classList.add("leaving");
+          swapT = setTimeout(function () {
+            cur.classList.remove("leaving");
+            show();
+          }, 240);
         }
         window.addEventListener("hashchange", route);
 
