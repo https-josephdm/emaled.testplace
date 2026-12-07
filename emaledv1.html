@@ -2800,11 +2800,21 @@
           ><span class="sr on-t" data-i18n="pwr_on"></span
           ><span class="sr off-t" data-i18n="pwr_off"></span>
         </button>
-        <div class="lang" role="group" aria-label="Language">
-          <button data-lang="es" aria-pressed="false">ES</button>
-          <button data-lang="pt" aria-pressed="false">PT</button>
-          <button data-lang="en" aria-pressed="false">EN</button>
-          <button data-lang="de" aria-pressed="false">DE</button>
+        <!-- WhatsApp: replace 490000000000 with the real number (country code + number, digits only) -->
+        <a class="nav-wa" href="https://wa.me/490000000000?text=Hello%20EMALED%2C%20I%27d%20like%20more%20information." target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </a>
+        <div class="lang-dd" id="langDD">
+          <button class="lang-cur" id="langCur" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language">
+            <span class="lang-cur-flag"></span><span class="lang-cur-code">EN</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="lang" role="group" aria-label="Language">
+            <button data-lang="es" aria-pressed="false"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/></svg><span>Español</span></button>
+            <button data-lang="pt" aria-pressed="false"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#f00"/><rect width="9.6" height="16" fill="#060"/><circle cx="9.6" cy="8" r="2.8" fill="#ffd200" stroke="#f00" stroke-width=".7"/></svg><span>Português</span></button>
+            <button data-lang="en" aria-pressed="false"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0 24 16M24 0 0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0 24 16M24 0 0 16" stroke="#c8102e" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#fff" stroke-width="5.2"/><path d="M12 0v16M0 8h24" stroke="#c8102e" stroke-width="3"/></svg><span>English</span></button>
+            <button data-lang="de" aria-pressed="false"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#ffce00"/><rect width="24" height="10.67" fill="#d00"/><rect width="24" height="5.33" fill="#000"/></svg><span>Deutsch</span></button>
+          </div>
         </div>
         <a class="nav-cta" href="#contact"><span data-i18n="get_touch"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -4023,6 +4033,34 @@
       .cert img{display:block;width:100%;height:auto}
       .cert figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
       .cert figcaption b{font-family:var(--display);font-weight:600}
+      /* language dropdown with flags */
+      .lang-dd{position:relative;flex:none}
+      .lang-cur{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+        color:var(--ink);font:600 .8rem var(--body);letter-spacing:.04em;padding:6px 10px 6px 9px;border-radius:999px;
+        min-height:40px;cursor:pointer;transition:background .2s,border-color .2s}
+      .lang-cur:hover{background:var(--surface2)}
+      .lang-cur-flag{display:inline-flex}
+      .lang-cur .chev{width:13px;height:13px;transition:transform .2s}
+      .lang-dd.open .chev{transform:rotate(180deg)}
+      .flag{width:22px;height:15px;border-radius:3px;flex:none;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+      .lang-dd .lang{position:absolute;right:0;top:calc(100% + 12px);display:flex;flex-direction:column;gap:2px;
+        min-width:176px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+        box-shadow:0 18px 44px rgba(7,26,51,.18);z-index:60;
+        opacity:0;visibility:hidden;translate:0 -6px;transition:opacity .18s,translate .18s,visibility .18s}
+      .lang-dd.open .lang{opacity:1;visibility:visible;translate:0 0}
+      .lang-dd .lang button{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-width:0;
+        min-height:42px;padding:8px 12px;border-radius:12px;font:500 .92rem var(--body);letter-spacing:0;color:var(--ink);background:none}
+      .lang-dd .lang button:hover{background:var(--surface2)}
+      .lang-dd .lang button[aria-pressed="true"]{background:var(--surface2);font-weight:700;color:var(--ink)}
+      @media (min-width:981px) and (max-width:1180px){.nav-cta{display:none}}
+      @media (max-width:520px){.lang-cur-code{display:none}.lang-cur{padding:6px 8px;min-height:36px}}
+      /* WhatsApp button */
+      .nav-wa{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+        background:#25d366;color:#fff;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+      .nav-wa svg{width:22px;height:22px}
+      .nav-wa:hover{background:#1ebe5b;box-shadow:0 6px 18px rgba(37,211,102,.45);transform:translateY(-1px)}
+      @media (min-width:981px){.nav a,.nav .sub-t{white-space:nowrap}}
+      @media (max-width:520px){.nav-wa{width:36px;height:36px}.nav-wa svg{width:20px;height:20px}}
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
@@ -7059,5 +7097,49 @@
         route();
       })();
     </script>
-  </body>
+  <script>
+      (function () {
+        var dd = document.getElementById("langDD"),
+          cur = document.getElementById("langCur");
+        if (!dd || !cur) return;
+        function sync() {
+          var a = dd.querySelector('.lang button[aria-pressed="true"]');
+          if (!a) return;
+          var f = a.querySelector(".flag");
+          dd.querySelector(".lang-cur-flag").innerHTML = f ? f.outerHTML : "";
+          dd.querySelector(".lang-cur-code").textContent = a
+            .getAttribute("data-lang")
+            .toUpperCase();
+        }
+        function setOpen(o) {
+          dd.classList.toggle("open", o);
+          cur.setAttribute("aria-expanded", String(o));
+        }
+        cur.addEventListener("click", function (e) {
+          e.stopPropagation();
+          setOpen(!dd.classList.contains("open"));
+        });
+        dd.querySelectorAll(".lang button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            setOpen(false);
+          });
+        });
+        document.addEventListener("click", function (e) {
+          if (!dd.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") {
+            setOpen(false);
+            cur.focus();
+          }
+        });
+        new MutationObserver(sync).observe(dd.querySelector(".lang"), {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ["aria-pressed"],
+        });
+        sync();
+      })();
+    </script>
+    </body>
 </html>
