@@ -2768,6 +2768,11 @@
             data-i18n="nav_tech"
           ></a>
           <a
+            href="#certification"
+            data-route="certification"
+            data-i18n="nav_cert"
+          ></a>
+          <a
             href="#services"
             data-route="services"
             data-i18n="nav_services"
@@ -3549,6 +3554,53 @@
         </section>
       </div>
 
+      <!-- CERTIFICATION -->
+      <div class="view" data-view="certification">
+        <section class="page-head full on-dark">
+          <div class="hero-dim" aria-hidden="true"></div>
+          <div class="lamp-glow" aria-hidden="true">
+            <i class="cone"></i><i class="pool"></i>
+          </div>
+          <div class="wrap">
+            <span class="eyebrow" data-i18n="nav_cert"></span>
+            <h1 data-i18n="cert_h"></h1>
+            <p data-i18n="cert_p1"></p>
+          </div>
+        </section>
+        <section class="band wrap" style="padding-top: 40px">
+          <p class="muted cert-intro" data-i18n="cert_p2"></p>
+          <div class="cert-grid">
+            <figure class="cert">
+              <a href="certification/Zertifikat_ISO_13485_deutsch.pdf" target="_blank" rel="noopener">
+                <img src="certification/Zertifikat_ISO_13485_deutsch.jpg" alt="ISO 13485 – Zertifikat (DE)" width="992" height="1404" loading="lazy" />
+              </a>
+              <figcaption>
+                <b>Deutsch</b>
+                <a class="btn" href="certification/Zertifikat_ISO_13485_deutsch.pdf" target="_blank" rel="noopener" data-i18n="cert_dl_de"></a>
+              </figcaption>
+            </figure>
+            <figure class="cert">
+              <a href="certification/Zertifikat_ISO_13485_englisch.pdf" target="_blank" rel="noopener">
+                <img src="certification/Zertifikat_ISO_13485_englisch.jpg" alt="ISO 13485 – Certificate (EN)" width="992" height="1404" loading="lazy" />
+              </a>
+              <figcaption>
+                <b>English</b>
+                <a class="btn" href="certification/Zertifikat_ISO_13485_englisch.pdf" target="_blank" rel="noopener" data-i18n="cert_dl_en"></a>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+        <section class="cta-band full on-dark">
+          <div class="cta-in">
+            <div>
+              <h2 data-i18n="home_cta_h"></h2>
+              <p data-i18n="home_cta_p"></p>
+            </div>
+            <a class="btn" href="#contact" data-i18n="cta_quote"></a>
+          </div>
+        </section>
+      </div>
+
       <div class="view" data-view="technology">
         <section class="page-head full on-dark">
           <div class="hero-dim" aria-hidden="true"></div>
@@ -3899,6 +3951,7 @@
           <b data-i18n="foot_co"></b><a href="#about" data-i18n="nav_about"></a
           ><a href="#technology" data-i18n="nav_tech"></a
           ><a href="#services" data-i18n="nav_services"></a
+          ><a href="#certification" data-i18n="nav_cert"></a
           ><a href="#contact" data-i18n="nav_contact"></a
           ><a href="#downloads" data-i18n="foot_dl"></a>
         </div>
@@ -3960,6 +4013,16 @@
       @keyframes viewIn{from{opacity:0;translate:0 22px;filter:blur(4px)}to{opacity:1;translate:0 0;filter:blur(0)}}
       @keyframes viewOut{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -8px}}
       @media (prefers-reduced-motion:reduce){.view.on,.view.on.leaving{animation:none}}
+      /* certification page */
+      .cert-intro{max-width:70ch;margin-bottom:28px}
+      .cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;max-width:900px}
+      .cert{margin:0;display:grid;gap:14px}
+      .cert > a{display:block;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+        background:#fff;box-shadow:var(--shadow);transition:box-shadow .3s,transform .3s}
+      .cert > a:hover{box-shadow:0 18px 44px rgba(43,108,176,.22);transform:translateY(-3px)}
+      .cert img{display:block;width:100%;height:auto}
+      .cert figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .cert figcaption b{font-family:var(--display);font-weight:600}
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
@@ -4109,6 +4172,12 @@
             nav_services: "Services",
             nav_contact: "Contact",
             get_touch: "Get in Touch",
+            nav_cert: "Certification",
+            cert_h: "ISO 13485 certification",
+            cert_p1: "Our quality management system is certified to ISO 13485 by DQS Medizinprodukte GmbH.",
+            cert_p2: "Quality matters to us. In the production and development of our surgical and examination lights we aim for the highest quality in both management and distribution.",
+            cert_dl_en: "Download certificate (English)",
+            cert_dl_de: "Download certificate (German)",
             foot_tag: "LED surgical and examination lights.",
             hero_eyebrow: "Exclusive distributor for Spain and Portugal",
             hero_h: "Light that lets surgeons see everything.",
@@ -4508,6 +4577,12 @@
             nav_services: "Servicios",
             nav_contact: "Contacto",
             get_touch: "Contáctenos",
+            nav_cert: "Certificación",
+            cert_h: "Certificación ISO 13485",
+            cert_p1: "Nuestro sistema de gestión de calidad está certificado según ISO 13485 por DQS Medizinprodukte GmbH.",
+            cert_p2: "La calidad es importante para nosotros. En la producción y el desarrollo de nuestras lámparas quirúrgicas y de exploración buscamos la máxima calidad, tanto en la gestión como en la distribución.",
+            cert_dl_en: "Descargar certificado (inglés)",
+            cert_dl_de: "Descargar certificado (alemán)",
             foot_tag: "Luminarias LED quirúrgicas y de exploración.",
             hero_eyebrow: "Distribuidor exclusivo para España y Portugal",
             hero_h: "Luz que permite al cirujano verlo todo.",
@@ -4908,6 +4983,12 @@
             nav_services: "Serviços",
             nav_contact: "Contacto",
             get_touch: "Fale connosco",
+            nav_cert: "Certificação",
+            cert_h: "Certificação ISO 13485",
+            cert_p1: "O nosso sistema de gestão da qualidade está certificado segundo a ISO 13485 pela DQS Medizinprodukte GmbH.",
+            cert_p2: "A qualidade é importante para nós. Na produção e no desenvolvimento das nossas luminárias cirúrgicas e de exame procuramos a máxima qualidade, tanto na gestão como na distribuição.",
+            cert_dl_en: "Transferir certificado (inglês)",
+            cert_dl_de: "Transferir certificado (alemão)",
             foot_tag: "Luminárias LED cirúrgicas e de exame.",
             hero_eyebrow: "Distribuidor exclusivo para Espanha e Portugal",
             hero_h: "Luz que permite ao cirurgião ver tudo.",
@@ -5307,6 +5388,12 @@
             nav_services: "Services",
             nav_contact: "Kontakt",
             get_touch: "Kontakt aufnehmen",
+            nav_cert: "Zertifizierung",
+            cert_h: "Zertifizierung nach ISO 13485",
+            cert_p1: "Unser Qualitätsmanagementsystem ist von der DQS Medizinprodukte GmbH nach ISO 13485 zertifiziert.",
+            cert_p2: "Qualität ist uns wichtig. Bei Herstellung und Entwicklung unserer Operations- und Untersuchungsleuchten sorgen wir für höchste Qualität in Management und Vertrieb.",
+            cert_dl_en: "Zertifikat herunterladen (Englisch)",
+            cert_dl_de: "Zertifikat herunterladen (Deutsch)",
             foot_tag: "LED-Operations- und Untersuchungsleuchten.",
             hero_eyebrow: "Exklusivvertrieb für Spanien und Portugal",
             hero_h: "Licht, das dem Chirurgen alles zeigt.",
@@ -6074,6 +6161,7 @@
           "technology",
           "services",
           "downloads",
+          "certification",
           "contact",
         ];
         var swapT,
