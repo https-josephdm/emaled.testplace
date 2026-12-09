@@ -2995,8 +2995,16 @@
             <h1 data-i18n="nav_news"></h1>
           </div>
         </section>
-        <section class="band wrap" style="padding-top: 40px">
-          <p class="muted" data-i18n="news_empty"></p>
+        <section class="band wrap nw" style="padding-top: 40px" id="nwRoot">
+          <div class="nw-top">
+            <article class="nw-feat" id="nwFeat"></article>
+            <div class="nw-side">
+              <h2 class="nw-label" id="nwLblMonth"></h2>
+              <div class="nw-sidelist" id="nwSide"></div>
+            </div>
+          </div>
+          <h2 class="nw-label nw-label-prev" id="nwLblPrev"></h2>
+          <div class="nw-prev" id="nwPrev"></div>
         </section>
       </div>
       <!-- empty placeholders so the shared script runs on this page -->
@@ -7391,6 +7399,91 @@
       kick();
     });
   })();
+</script>
+<style id="nwCss">
+.nw{--nwr:var(--radius,14px)}
+.nw-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.nw-side{position:relative;display:flex;flex-direction:column;min-height:0}
+.nw-sidelist{flex:1;min-height:0;overflow-y:auto;padding:2px 6px 2px 2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.nw-sidelist::-webkit-scrollbar{width:6px}.nw-sidelist::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+@media(min-width:1001px){.nw-sidelist{position:absolute;left:0;right:0;top:34px;bottom:0}}
+.nw-label{font-family:var(--display,inherit);font-size:13px !important;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:12px;font-weight:600}
+.nw-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.nw-label-prev{margin-top:48px}
+.nw-feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--nwr);overflow:hidden;box-shadow:var(--shadow)}
+.nw-vid{position:relative;aspect-ratio:16/9;background:#000}
+.nw-vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.nw-badge{position:absolute;top:14px;left:14px;z-index:2;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:6px;pointer-events:none}
+.nw-body{padding:24px 28px 28px}
+.nw-date{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.nw-feat h3{font-family:var(--display,inherit);font-size:clamp(22px,2.6vw,32px);line-height:1.15;margin:0 0 12px}
+.nw-feat p{margin:0;color:var(--muted);font-size:16px;line-height:1.55;max-width:60ch}
+.nw-sidelist{display:flex;flex-direction:column;gap:16px}.nw-sidelist .nw-card{flex-shrink:0}
+.nw-card{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--nwr);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.nw-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.nw-card .nw-img{flex:0 0 38%;min-height:110px;background:var(--surface2);display:grid;place-items:center;color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;background-size:cover;background-position:center}
+.nw-card .nw-txt{padding:14px 14px 14px 0;min-width:0}
+.nw-card h4{font-family:var(--display,inherit);font-size:16px;line-height:1.25;margin:0 0 6px}
+.nw-card .nw-date{margin-bottom:6px;font-size:11px}
+.nw-card p{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.nw-prev{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.nw-prev::-webkit-scrollbar{height:6px}.nw-prev::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.nw-prev .nw-card{flex:0 0 calc((100% - 60px)/4);scroll-snap-align:start}
+.nw-prev .nw-card{flex-direction:column;gap:0}
+.nw-prev .nw-card .nw-img{flex:none;aspect-ratio:16/10;min-height:0}
+.nw-prev .nw-card .nw-txt{padding:16px}
+@media(max-width:1000px){.nw-top{grid-template-columns:1fr}.nw-sidelist{max-height:440px}.nw-prev .nw-card{flex-basis:calc((100% - 20px)/2)}}
+@media(max-width:560px){.nw-prev .nw-card{flex-basis:80%}.nw-body{padding:18px}}
+</style>
+<script id="nwJs">
+(function(){
+/* ===== Edit news here. Grouping is automatic by date:
+   newest item = big featured card; same month = side cards; previous month = bottom row. ===== */
+var NEWS=[
+ {date:"2026-12-09",video:"sampnews.mp4",
+  title:{en:"The mobile surgical lights EMALED 500 mobile and EMALED 560 mobile",es:"Las lámparas quirúrgicas móviles EMALED 500 mobile y EMALED 560 mobile",pt:"Os focos cirúrgicos móveis EMALED 500 mobile e EMALED 560 mobile",de:"Die mobilen Operationsleuchten EMALED 500 mobile und EMALED 560 mobile"},
+  text:{en:"Our big surgical lights EMALED 500 and 560 are now also available in the mobile version.",es:"Nuestras grandes lámparas quirúrgicas EMALED 500 y 560 ahora también están disponibles en versión móvil.",pt:"Os nossos grandes focos cirúrgicos EMALED 500 e 560 estão agora também disponíveis na versão móvel.",de:"Unsere großen Operationsleuchten EMALED 500 und 560 sind jetzt auch in der mobilen Version erhältlich."}},
+ {date:"2026-12-08"},{date:"2026-12-05"},{date:"2026-12-04"},{date:"2026-12-03"},{date:"2026-12-02"},{date:"2026-12-01"},
+ {date:"2026-11-28"},{date:"2026-11-26"},{date:"2026-11-22"},{date:"2026-11-18"},{date:"2026-11-10"},{date:"2026-11-07"},{date:"2026-11-04"},{date:"2026-11-02"}
+];
+var L={
+ en:{latest:"Latest",month:"This month",prev:"Previous month",title:"News headline",text:"Short summary of the news item goes here.",ph:"Image"},
+ es:{latest:"Última",month:"Este mes",prev:"Mes anterior",title:"Titular de la noticia",text:"Aquí va un breve resumen de la noticia.",ph:"Imagen"},
+ pt:{latest:"Mais recente",month:"Este mês",prev:"Mês anterior",title:"Título da notícia",text:"Aqui vai um breve resumo da notícia.",ph:"Imagem"},
+ de:{latest:"Neueste",month:"Diesen Monat",prev:"Vormonat",title:"Nachrichtentitel",text:"Hier steht eine kurze Zusammenfassung.",ph:"Bild"}
+};
+function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en"}
+function pick(o,l,d){return o?(o[l]||o.en):d}
+function fmt(d,l){try{return new Date(d+"T00:00:00").toLocaleDateString({en:"en-GB",es:"es-ES",pt:"pt-PT",de:"de-DE"}[l],{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function card(n,l,i){
+ var img=n.image?'style="background-image:url(\''+esc(n.image)+'\')"':'';
+ return '<article class="nw-card"><div class="nw-img" '+img+'>'+(n.image?'':L[l].ph)+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p>'+esc(pick(n.text,l,L[l].text))+'</p></div></article>';
+}
+function render(){
+ var l=lang(),items=NEWS.slice().sort(function(a,b){return a.date<b.date?1:-1});
+ var f=items[0],ym=f.date.slice(0,7);
+ var py=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1);
+ var pm=py.getFullYear()+"-"+String(py.getMonth()+1).padStart(2,"0");
+ var side=items.slice(1).filter(function(n){return n.date.slice(0,7)===ym});
+ var prev=items.filter(function(n){return n.date.slice(0,7)===pm});
+ var feat=document.getElementById("nwFeat");
+ var vid=feat.querySelector("video");
+ if(!vid){
+  feat.innerHTML='<div class="nw-vid"><span class="nw-badge"></span><video controls autoplay muted loop playsinline preload="auto" src="'+esc(f.video)+'"></video></div><div class="nw-body"><p class="nw-date"></p><h3></h3><p class="nw-ft"></p></div>';
+ }
+ feat.querySelector(".nw-badge").textContent=L[l].latest;
+ feat.querySelector(".nw-date").textContent=fmt(f.date,l);
+ feat.querySelector("h3").textContent=pick(f.title,l);
+ feat.querySelector(".nw-ft").textContent=pick(f.text,l);
+ document.getElementById("nwLblMonth").textContent=L[l].month;
+ document.getElementById("nwLblPrev").textContent=L[l].prev;
+ document.getElementById("nwSide").innerHTML=side.map(function(n,i){return card(n,l,i)}).join("");
+ document.getElementById("nwPrev").innerHTML=prev.map(function(n,i){return card(n,l,i)}).join("");
+}
+render();
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
 </script>
 </body>
 </html>
