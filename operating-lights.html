@@ -743,6 +743,23 @@
         min-height: 260px;
         height: 100%;
       }
+      .v3d{position:relative;min-height:260px;height:100%;overflow:hidden;cursor:grab;touch-action:pan-y;outline:none;background:radial-gradient(ellipse at 50% 45%,var(--surface2),var(--surface))}
+      .v3d.grab{cursor:grabbing}
+      .v3d:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+      .v3d .ph{position:absolute;inset:0}
+      .v3d-tabs{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:5px;z-index:2}
+      .v3d-tab{font:600 .68rem var(--display,inherit);padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+      .v3d-tab:hover,.v3d-tab.on{color:var(--accent);border-color:var(--accent)}
+      a.chip.on{border-color:var(--accent)}
+      .v3d-pdf{position:absolute;right:12px;top:12px;z-index:3;background:var(--accent);color:var(--bg);font-weight:700;font-size:.78rem;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+      .v3d-light{position:absolute;left:12px;top:12px;z-index:3;font:700 .76rem inherit;font-family:inherit;padding:7px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+      .v3d-light.off{color:var(--muted);border-color:var(--line)}
+      .v3d-light:not(.off){box-shadow:0 0 14px rgba(255,236,170,.35)}
+      .v3d-pdf[hidden]{display:none}
+      .v3d-pdf:hover{filter:brightness(1.1)}
+      a.chip[data-m]{cursor:pointer}
+      .v3d-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.72rem;letter-spacing:.06em;color:var(--muted);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+      @media (max-width:760px){.v3d{min-height:240px}}
       .series .info {
         padding: clamp(20px, 3vw, 32px);
         display: grid;
@@ -5752,6 +5769,11 @@
           },
         };
 
+        T.en.v3d_hint = "Drag to rotate · double-click to reset";
+        T.en.v3d_select = "Select a model below to preview it in 3D";
+        T.en.v3d_on = "💡 Light on";
+        T.en.v3d_off = "💡 Light off";
+        T.en.v3d_pdf = "Open datasheet (PDF)";
         var lang = "en";
         var labRefresh = null;
         function t(k) {
@@ -5770,6 +5792,302 @@
             name +
             "</span></figcaption></figure>"
           );
+        }
+
+        /* ---------- Interactive 3D viewers (one model per variant) ---------- */
+        function viewerCard(s) {
+          return (
+            '<div class="v3d" data-model="' + s.id + '" tabindex="0" role="img" aria-label="' +
+            s.name + ' 3D model">' + ph(s.name) +
+            '<button type="button" class="v3d-light" aria-pressed="true"></button><a class="v3d-pdf" target="_blank" rel="noopener" hidden></a></div>'
+          );
+        }
+        function buildLamp(id, label) {
+          var G = new THREE.Group();
+          G.userData.beams = [];
+          var steel = new THREE.MeshStandardMaterial({ color: 0xaeb8c8, metalness: 0.85, roughness: 0.28 });
+          var dark = new THREE.MeshStandardMaterial({ color: 0x0a1830, metalness: 0.7, roughness: 0.3 });
+          var shell = new THREE.MeshStandardMaterial({ color: 0xe9eef6, metalness: 0.2, roughness: 0.45 });
+          var ledM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.6 });
+          function glowTex() {
+            if (!buildLamp._g) {
+              var c = document.createElement("canvas"); c.width = c.height = 128;
+              var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+              gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+              g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+              buildLamp._g = new THREE.CanvasTexture(c);
+            }
+            return buildLamp._g;
+          }
+          G.userData.led = ledM;
+          var scrM = new THREE.MeshStandardMaterial({ color: 0x3b6fb0, emissive: 0x1d4a85, emissiveIntensity: 0.8 });
+          function cyl(r1, r2, h, m, x, y, z) {
+            var o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 36), m || steel);
+            o.position.set(x || 0, y || 0, z || 0); G.add(o); return o;
+          }
+          function box(w, h, d, m, x, y, z) {
+            var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || steel);
+            o.position.set(x || 0, y || 0, z || 0); G.add(o); return o;
+          }
+          function head(r, rings, x, y, z, flat) {
+            /* same look as the lamp head on the home page: white ring + lobes with LED discs, glow, light cone */
+            var h = new THREE.Group();
+            var s = r / 2.1;
+            var hd = new THREE.Group(); hd.scale.setScalar(s); h.add(hd);
+            function put(par, geo, mat, px, py, pz) {
+              var m = new THREE.Mesh(geo, mat); m.position.set(px || 0, py || 0, pz || 0); par.add(m); return m;
+            }
+            var rg = put(hd, new THREE.TorusGeometry(2.08, 0.075, 16, 96), shell); rg.rotation.x = Math.PI / 2;
+            put(hd, new THREE.CylinderGeometry(0.46, 0.46, 0.22, 32), shell);
+            var hole = put(hd, new THREE.CircleGeometry(0.17, 24), dark, 0, -0.115, 0); hole.rotation.x = Math.PI / 2;
+            var n = Math.max(3, Math.min(7, rings + 2)), glow = glowTex();
+            for (var i = 0; i < n; i++) {
+              var a = (i * Math.PI * 2) / n, cx = Math.cos(a) * 1.3, cz = Math.sin(a) * 1.3;
+              var lobe = new THREE.Group(); lobe.position.set(cx, 0, cz); hd.add(lobe);
+              put(lobe, new THREE.CylinderGeometry(0.55, 0.55, 0.12, 28), shell);
+              for (var j = 0; j < 3; j++) {
+                var b1 = (j * Math.PI * 2) / 3 + Math.PI / 2, b2 = b1 + Math.PI / 3;
+                var px = Math.cos(b1) * 0.27, pz = Math.sin(b1) * 0.27;
+                put(lobe, new THREE.CylinderGeometry(0.15, 0.15, 0.05, 20), dark, px, -0.07, pz);
+                var rt = put(lobe, new THREE.TorusGeometry(0.15, 0.016, 8, 20), steel, px, -0.095, pz); rt.rotation.x = Math.PI / 2;
+                put(lobe, new THREE.CylinderGeometry(0.055, 0.055, 0.02, 12), ledM, px, -0.1, pz);
+                put(lobe, new THREE.CylinderGeometry(0.04, 0.04, 0.02, 10), ledM, Math.cos(b2) * 0.12, -0.075, Math.sin(b2) * 0.12);
+              }
+              var sa = ((i + 0.5) * Math.PI * 2) / n;
+              var sp = put(hd, new THREE.BoxGeometry(1.6, 0.06, 0.09), shell, Math.cos(sa) * 1.27, 0, Math.sin(sa) * 1.27); sp.rotation.y = -sa;
+              var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+              spr.position.set(cx, -0.25, cz); hd.add(spr); G.userData.beams.push(spr);
+            }
+            var L = 5.2;
+            var coneMat = new THREE.ShaderMaterial({
+              transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+              uniforms: { uColor: { value: new THREE.Color(1, 1, 1) }, uI: { value: 1 } },
+              vertexShader: "varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}",
+              fragmentShader: "uniform vec3 uColor;uniform float uI;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float f=pow(abs(dot(normalize(vN),normalize(vV))),1.6);float a=pow(clamp(vUv.y,0.0,1.0),1.6)*0.5*uI*f;gl_FragColor=vec4(uColor,a);}"
+            });
+            var cone = put(hd, new THREE.CylinderGeometry(0.16, 1.8, L, 48, 1, true), coneMat, 0, -0.12 - L / 2, 0);
+            var ringF = put(hd, new THREE.RingGeometry(1.74, 1.8, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide }), 0, -0.12 - L, 0);
+            ringF.rotation.x = -Math.PI / 2;
+            var disk = put(hd, new THREE.CircleGeometry(1.8, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), 0, -0.12 - L - 0.001, 0);
+            disk.rotation.x = -Math.PI / 2;
+            G.userData.beams.push(cone, ringF, disk);
+            var stH = 0.42, st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, stH, 16), steel);
+            st.position.y = stH / 2; h.add(st);
+            h.position.set(x, y, z); G.add(h); return h;
+          }
+          function arm(len, y, ang) {
+            var a = new THREE.Group();
+            var t = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len, 20), shell);
+            t.rotation.z = Math.PI / 2; t.position.x = len / 2; a.add(t);
+            var j = new THREE.Mesh(new THREE.SphereGeometry(0.085, 20, 16), steel); a.add(j);
+            a.position.y = y; a.rotation.y = ang || 0; G.add(a);
+          }
+          function ceiling(h, col) {
+            cyl(0.3, 0.34, 0.07, shell, 0, h, 0);
+            cyl(0.1, 0.1, 0.3, steel, 0, h - 0.17, 0);
+            cyl(0.055, 0.055, col, shell, 0, h - 0.3 - col / 2 + 0.15, 0);
+          }
+          function monitor(x, y, z, ry) {
+            var g = new THREE.Group();
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.04), dark));
+            var s2 = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.26, 0.01), scrM); s2.position.z = 0.025; g.add(s2);
+            g.position.set(x, y, z); g.rotation.y = ry || 0; G.add(g);
+          }
+          function camera(x, y, z) {
+            var c = box(0.16, 0.12, 0.2, dark, x, y, z);
+            var l = cyl(0.04, 0.04, 0.08, steel, x, y, z + 0.14); l.rotation.x = Math.PI / 2;
+          }
+          function floorBase(mobile) {
+            cyl(0.05, 0.05, 2.1, steel, 0, -0.25, 0);
+            cyl(0.38, 0.42, 0.06, dark, 0, -1.3, 0);
+            var n = mobile ? 5 : 1;
+            if (mobile) for (var i = 0; i < n; i++) {
+              var a = (i / n) * Math.PI * 2;
+              var leg = box(0.65, 0.05, 0.08, dark, Math.cos(a) * 0.32, -1.32, Math.sin(a) * 0.32);
+              leg.rotation.y = -a;
+              cyl(0.05, 0.05, 0.06, steel, Math.cos(a) * 0.64, -1.38, Math.sin(a) * 0.64);
+            } else {
+              cyl(0.55, 0.6, 0.1, dark, 0, -1.33, 0);
+            }
+          }
+          function wall() {
+            box(0.08, 1.2, 0.45, dark, -0.3, 0.2, 0);
+            box(0.2, 0.2, 0.2, steel, -0.2, 0.25, 0);
+            cyl(0.05, 0.05, 0.1, steel, -0.1, 0.25, 0).rotation.z = Math.PI / 2;
+          }
+          var m = label, r;
+          var series = id;
+          if (series === "s200" || series === "s202") {
+            var mt = /NEW/.test(m) ? "D" : (/([DFMW])$/.exec(m) || [0, "F"])[1];
+            var isNew = /NEW/.test(m), big = series === "s202";
+            var R = big ? 0.44 : 0.36, rings = big ? 4 : 3, L = 0.85;
+            if (mt === "D") { ceiling(1.4, 0.9); arm(L, 0.5, 0); head(R, rings, L, 0.12, 0, big); }
+            else if (mt === "W") { wall(); arm(L, 0.25, 0); G.children[G.children.length - 1].position.x = -0.1; head(R, rings, L - 0.1, -0.1, 0, big); }
+            else { floorBase(mt === "M"); arm(L, 0.8, 0); head(R, rings, L, 0.52, 0, big);
+              if (mt === "F") { /* fixed foot already */ } }
+            if (isNew) { cyl(0.05, 0.05, 0.04, ledM, 0.0, 0.98, 0); }
+          } else if (series === "s300") {
+            var mt3 = /W$/.test(m) ? "W" : /F$/.test(m) ? "F" : /M\+?$/.test(m) ? "M" : "D";
+            var plus = /\+$/.test(m), R3 = 0.46, L3 = 0.85;
+            if (mt3 === "D") { ceiling(1.6, 1.0); arm(L3, 0.5, 0); head(R3, 4, L3, 0.06, 0, false); }
+            else if (mt3 === "W") { wall(); G.children[G.children.length - 1].position.x = -0.1; arm(L3, 0.25, 0); head(R3, 4, L3 - 0.1, -0.2, 0, false); }
+            else { floorBase(mt3 === "M"); arm(L3, 0.85, 0); head(R3, 4, L3, 0.5, 0, false); }
+            if (plus) { camera(L3 - 0.05 + 0.0, 0.0 + (mt3 === "D" ? 0.35 : 0.25), 0.0); monitor(0, mt3 === "D" ? 1.5 : 0.9, 0.55, 0); }
+          } else if (series === "s500") {
+            if (/Video/i.test(m) || m === "dl_video") {
+              ceiling(1.8, 1.3); arm(0.9, 0.55, 0); head(0.5, 5, 0.9, 0.18, 0, false);
+              camera(0.9, 0.05, 0); monitor(-0.7, 0.9, 0.2, 0.4); monitor(-0.7, 1.35, 0.2, 0.4);
+            } else if (/mobil/.test(m)) {
+              var rr = /560/.test(m) ? 0.56 : 0.5;
+              floorBase(true); arm(0.95, 0.85, 0); head(rr, 5, 0.95, 0.5, 0, false);
+            } else {
+              var p = m.replace(" VM", "").split("/");
+              var sz = function (v) { return v === "560" ? 0.56 : v === "500" ? 0.5 : 0.4; };
+              var rg = function (v) { return v === "560" ? 6 : v === "500" ? 5 : 4; };
+              var plus5 = /\+/.test(m);
+              ceiling(1.8, 1.3);
+              var a1 = p[0].replace("+", "");
+              arm(1.0, 0.6, Math.PI); head(sz(a1), rg(a1), -1.0, 0.18, 0, false);
+              if (p.length > 1) { var a2 = p[1].replace("+", ""); arm(1.0, 0.45, 0); head(sz(a2), rg(a2), 1.0, 0.03, 0, false); }
+              if (/VM/.test(m)) { monitor(0, 1.55, 0.5, 0); camera(0.0, 0.2, 0.0); }
+              if (plus5) { camera(0.5, 0.5, 0.0); }
+            }
+          } else {
+            /* DVE */
+            var th = /DIN/.test(m) ? 0 : /BS/.test(m) ? 1 : 2;
+            box(1.8, 0.08, 0.5, steel, 0, 1.2, 0);
+            cyl(0.05, 0.05, 0.6, steel, 0, 1.55, 0); cyl(0.28, 0.28, 0.05, steel, 0, 1.87, 0);
+            box(0.55, 2.2, 0.45, shell, 0, 0.15, 0);
+            var socket = function (x, y, z) {
+              if (th === 0) { cyl(0.05, 0.05, 0.03, ledM, x, y, z).rotation.x = Math.PI / 2; }
+              else if (th === 1) { box(0.09, 0.07, 0.03, ledM, x, y, z); box(0.02, 0.02, 0.035, dark, x - 0.02, y + 0.015, z); box(0.02, 0.02, 0.035, dark, x + 0.02, y + 0.015, z); box(0.025, 0.02, 0.035, dark, x, y - 0.015, z); }
+              else { cyl(0.045, 0.045, 0.03, ledM, x, y, z).rotation.x = Math.PI / 2; cyl(0.015, 0.015, 0.04, dark, x, y + 0.02, z + 0.01).rotation.x = Math.PI / 2; }
+            };
+            for (var q = 0; q < 4; q++) {
+              box(0.46, 0.14, 0.02, dark, 0, 0.9 - q * 0.45, 0.24);
+              for (var w = 0; w < 3; w++) socket(-0.12 + w * 0.12, 0.9 - q * 0.45, 0.255);
+            }
+            var rail = th === 0 ? 1.6 : th === 1 ? 1.2 : 1.9;
+            box(rail, 0.04, 0.08, dark, 0, -0.4, 0.28);
+            box(0.9, 0.04, 0.08, dark, 0, -0.55, 0.28);
+          }
+          return G;
+        }
+        function initViewer(el) {
+          if (el.__v || !window.THREE) return;
+          var id = el.getAttribute("data-model");
+          var R;
+          try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+          el.__v = true;
+          R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          var cv = R.domElement;
+          cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+          var fallback = el.firstChild;
+          cv.style.display = "none";
+          el.insertBefore(cv, el.querySelector(".v3d-light"));
+          var scene = new THREE.Scene();
+          var cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+          scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+          var key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(4, 6, 8); scene.add(key);
+          var rim = new THREE.DirectionalLight(0x9ec5ff, 0.55); rim.position.set(-6, 2, -4); scene.add(rim);
+          var pivot = new THREE.Group(); scene.add(pivot);
+          var st = { has: false, yaw: 0.6, pitch: -0.22, dist: 6, size: 4, auto: true, vis: true, drag: false, lx: 0, ly: 0 };
+          var card = el.closest(".series");
+          var hint, lightBtn = el.querySelector(".v3d-light"), pdfBtn = el.querySelector(".v3d-pdf");
+          var lightOn = true, model = null;
+          function applyLight(m) {
+            model = m || model; if (!model) return;
+            model.userData.beams.forEach(function (b) { b.visible = lightOn; });
+            model.userData.led.emissiveIntensity = lightOn ? 1.6 : 0.05;
+            model.userData.led.emissive.setHex(lightOn ? 0xfff2cc : 0x000000);
+            model.userData.led.color.setHex(lightOn ? 0xffffff : 0x56627a);
+            lightBtn.setAttribute("aria-pressed", lightOn);
+            lightBtn.textContent = lightOn ? t("v3d_on") : t("v3d_off");
+            lightBtn.classList.toggle("off", !lightOn);
+          }
+          lightBtn.addEventListener("click", function () { lightOn = !lightOn; applyLight(); });
+          lightBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+          function setModel(label) {
+            while (pivot.children.length) pivot.remove(pivot.children[0]);
+            var model = buildLamp(id, label);
+            var b = new THREE.Box3().setFromObject(model);
+            model.position.sub(b.getCenter(new THREE.Vector3()));
+            pivot.add(model);
+            applyLight(model);
+            st.size = b.getSize(new THREE.Vector3()).length();
+            st.dist = st.size * 1.75;
+            el.setAttribute("aria-label", label + " 3D model");
+            if (!st.has) { st.has = true; st.auto = true; cv.style.display = "block"; fallback.style.visibility = "hidden"; resize(); hint.textContent = t("v3d_hint"); hint.style.opacity = 1; }
+            st.yaw = 0.6; st.pitch = -0.22;
+          }
+          function select(c) {
+            var label = c.getAttribute("data-m");
+            setModel(label);
+            pdfBtn.href = c.getAttribute("href");
+            pdfBtn.textContent = label === "dl_video" ? t("v3d_pdf") : label + " · " + t("v3d_pdf");
+            pdfBtn.hidden = false;
+            Array.prototype.forEach.call(card.querySelectorAll(".chip[data-m]"), function (x) { x.classList.toggle("on", x === c); });
+          }
+          if (card) Array.prototype.forEach.call(card.querySelectorAll(".chip[data-m]"), function (c) {
+            c.addEventListener("click", function (e) { e.preventDefault(); select(c); });
+          });
+          pdfBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+          hint = document.createElement("div");
+          hint.className = "v3d-hint"; hint.textContent = t("v3d_select");
+          el.appendChild(hint);
+          function resize() {
+            var w = el.clientWidth || 300, h = el.clientHeight || 260;
+            R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+          }
+          function frame() {
+            if (st.vis && st.has) {
+              if (st.auto && !st.drag) st.yaw += 0.004;
+              pivot.rotation.y = st.yaw; pivot.rotation.x = st.pitch;
+              cam.position.set(0, 0, st.dist); cam.lookAt(0, 0, 0);
+              R.render(scene, cam);
+            }
+            requestAnimationFrame(frame);
+          }
+          var rt; function stop() { st.auto = false; hint.style.opacity = 0; clearTimeout(rt); rt = setTimeout(function () { if (!st.drag) st.auto = true; }, 1500); }
+          el.addEventListener("pointerdown", function (e) {
+            st.drag = true; st.lx = e.clientX; st.ly = e.clientY; stop();
+            try { el.setPointerCapture(e.pointerId); } catch (x) {}
+            el.classList.add("grab");
+          });
+          el.addEventListener("pointermove", function (e) {
+            if (!st.drag) return;
+            st.yaw += (e.clientX - st.lx) * 0.01;
+            st.pitch = Math.max(-1.1, Math.min(1.1, st.pitch + (e.clientY - st.ly) * 0.01));
+            st.lx = e.clientX; st.ly = e.clientY;
+          });
+          function up() { st.drag = false; el.classList.remove("grab"); clearTimeout(rt); st.auto = true; }
+          el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+          el.addEventListener("wheel", function (e) {
+            if (!e.ctrlKey && !e.shiftKey) return;
+            e.preventDefault(); stop();
+            st.dist = Math.max(st.size * 0.6, Math.min(st.size * 2.6, st.dist * (1 + e.deltaY * 0.001)));
+          }, { passive: false });
+          el.addEventListener("dblclick", function () { st.yaw = 0.6; st.pitch = -0.22; st.dist = st.size * 1.75; st.auto = true; });
+          el.addEventListener("keydown", function (e) {
+            if (e.target !== el) return;
+            var k = e.key, d = 0.12;
+            if (k === "ArrowLeft") st.yaw -= d; else if (k === "ArrowRight") st.yaw += d;
+            else if (k === "ArrowUp") st.pitch = Math.max(-1.1, st.pitch - d);
+            else if (k === "ArrowDown") st.pitch = Math.min(1.1, st.pitch + d);
+            else if (k === "+" || k === "=") st.dist = Math.max(st.size * 0.6, st.dist * 0.9);
+            else if (k === "-") st.dist = Math.min(st.size * 2.6, st.dist * 1.1);
+            else return;
+            e.preventDefault(); stop();
+          });
+          if (window.IntersectionObserver) new IntersectionObserver(function (en) { st.vis = en[0].isIntersecting; }).observe(el);
+          if (window.ResizeObserver) new ResizeObserver(resize).observe(el);
+          resize(); frame();
+          var first = card && card.querySelector(".chip[data-m]");
+          if (first) select(first);
+        }
+        function initViewers() {
+          if (!window.THREE) return;
+          document.querySelectorAll(".v3d").forEach(initViewer);
         }
 
         var CFG = {
@@ -5871,7 +6189,7 @@
                     ? '<small data-i18n="' + k + '"></small>'
                     : "";
               return (
-                '<a class="chip" href="emaled_pdfs/' +
+                '<a class="chip" data-m="' + m + '" href="emaled_pdfs/' +
                 x[1] +
                 '" target="_blank" rel="noopener">' +
                 label +
@@ -5889,7 +6207,7 @@
             '<article class="series" data-cat="' +
             s.cat +
             '">' +
-            ph(s.name) +
+            viewerCard(s) +
             '<div class="info"><span class="eyebrow" data-i18n="' +
             CATKEY[s.cat] +
             '"></span><h3>' +
@@ -5910,6 +6228,7 @@
           })
             .map(seriesCard)
             .join("");
+          initViewers();
         }
         function renderCatalogue(f) {
           var list = SERIES.filter(function (s) {
@@ -5918,6 +6237,7 @@
           document.getElementById("catalogue").innerHTML = list
             .map(seriesCard)
             .join("");
+          initViewers();
         }
         var DL = [
           {
