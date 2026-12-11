@@ -6004,22 +6004,38 @@
         function initViewer(el) {
           if (el.__v || !window.THREE) return;
           var id = el.getAttribute("data-model");
-          var R;
-          try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
           el.__v = true;
-          R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          var cv = R.domElement;
-          cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+          var R = null, cv = null;
           var fallback = el.firstChild;
-          cv.style.display = "none";
-          el.insertBefore(cv, el.querySelector(".v3d-light"));
+          /* Mobile browsers allow only ~8 live WebGL contexts, so each viewer
+             grabs one only while on screen and frees it when scrolled away. */
+          function acquire() {
+            if (R) return true;
+            try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { R = null; return false; }
+            R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            cv = R.domElement;
+            cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+            cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+            el.insertBefore(cv, el.querySelector(".v3d-light"));
+            if (st.has) fallback.style.visibility = "hidden"; else cv.style.display = "none";
+            resize();
+            return true;
+          }
+          function release() {
+            if (!R) return;
+            try { R.forceContextLoss(); } catch (e) {}
+            try { R.dispose(); } catch (e) {}
+            if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+            R = null; cv = null;
+            fallback.style.visibility = "visible";
+          }
           var scene = new THREE.Scene();
           var cam = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
           scene.add(new THREE.AmbientLight(0xffffff, 0.8));
           var key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(4, 6, 8); scene.add(key);
           var rim = new THREE.DirectionalLight(0x9ec5ff, 0.55); rim.position.set(-6, 2, -4); scene.add(rim);
           var pivot = new THREE.Group(); scene.add(pivot);
-          var st = { has: false, yaw: 0.6, pitch: -0.22, dist: 6, size: 4, auto: true, vis: true, drag: false, lx: 0, ly: 0 };
+          var st = { has: false, yaw: 0.6, pitch: -0.22, dist: 6, size: 4, auto: true, vis: !window.IntersectionObserver, drag: false, lx: 0, ly: 0 };
           var card = el.closest(".series");
           var hint, lightBtn = el.querySelector(".v3d-light"), pdfBtn = el.querySelector(".v3d-pdf");
           var lightOn = true, model = null;
@@ -6046,7 +6062,7 @@
             st.size = b.getSize(new THREE.Vector3()).length();
             st.dist = st.size * 1.75;
             el.setAttribute("aria-label", label + " 3D model");
-            if (!st.has) { st.has = true; st.auto = true; cv.style.display = "block"; fallback.style.visibility = "hidden"; resize(); hint.textContent = t("v3d_hint"); hint.style.opacity = 1; }
+            if (!st.has) { st.has = true; st.auto = true; if (cv) { cv.style.display = "block"; fallback.style.visibility = "hidden"; resize(); } hint.textContent = t("v3d_hint"); hint.style.opacity = 1; }
             st.yaw = 0.6; st.pitch = -0.22;
           }
           function select(c) {
@@ -6065,11 +6081,12 @@
           hint.className = "v3d-hint"; hint.textContent = t("v3d_select");
           el.appendChild(hint);
           function resize() {
+            if (!R) return;
             var w = el.clientWidth || 300, h = el.clientHeight || 260;
             R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
           }
           function frame() {
-            if (st.vis && st.has) {
+            if (st.vis && st.has && R) {
               if (st.auto && !st.drag) st.yaw += 0.004;
               pivot.rotation.y = st.yaw; pivot.rotation.x = st.pitch;
               cam.position.set(0, 0, st.dist); cam.lookAt(0, 0, 0);
@@ -6108,7 +6125,11 @@
             else return;
             e.preventDefault(); stop();
           });
-          if (window.IntersectionObserver) new IntersectionObserver(function (en) { st.vis = en[0].isIntersecting; }).observe(el);
+          if (window.IntersectionObserver) new IntersectionObserver(function (en) {
+            st.vis = en[0].isIntersecting;
+            if (st.vis) acquire(); else release();
+          }, { rootMargin: "150px" }).observe(el);
+          else acquire();
           if (window.ResizeObserver) new ResizeObserver(resize).observe(el);
           resize(); frame();
           var first = card && card.querySelector(".chip[data-m]");
@@ -6739,6 +6760,8 @@
         }
         function makeLamp(canvas, auto) {
           if (typeof THREE === "undefined") return null;
+          /* skip the hidden placeholder canvases: they would waste WebGL contexts */
+          if (canvas && canvas.closest && canvas.closest("[hidden]")) return null;
           var renderer;
           try {
             renderer = new THREE.WebGLRenderer({
