@@ -125,7 +125,7 @@ details .form{margin-top:8px}
   <label>Title (German)<input id="nT_de" required maxlength="200"></label>
   <label>Text (German)<textarea id="nB_de" rows="4" required maxlength="5000"></textarea></label>
   <label>Status<select id="nS"><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
-  <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="nSave">Save</button><button class="btn" type="button" id="nX">Cancel</button></div></form>
+  <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="nSave">Save</button><button class="btn" type="button" id="nX">Cancel</button></div><p id="nErr" role="alert" style="color:var(--bad);margin:0;font-weight:600"></p></form>
  <div class="tw"><table id="nt"></table></div>
  <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; the date is set automatically when you create a post.</p></div></section>
 
@@ -167,7 +167,7 @@ function initNews(me){
  function pv(){if(url)URL.revokeObjectURL(url);url=file?URL.createObjectURL(file):'';const v=url||vid;
   $('#nP').innerHTML=(v?`<video src="${esc(v)}" controls muted style="max-height:180px;max-width:100%;border-radius:10px;display:block;margin-bottom:8px"></video>`:okImg(img)?`<img src="${img}" alt="Selected picture" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px">`:'')+(v||img?'<button type="button" class="btn sm bad" id="nRm">Remove</button>':'');
   const r=$('#nRm');if(r)r.onclick=()=>{img=vid='';file=null;$('#nI').value='';pv()}}
- function open(p){ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';pv();form.hidden=false;
+ function open(p){$('#nErr').textContent='';ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';pv();form.hidden=false;
   $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nS').value=p?p.status:'published';
   langs.forEach(l=>{$('#nT_'+l).value=p?(p.title[l]||''):'';$('#nB_'+l).value=p?(p.text[l]||''):''});
   $('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
@@ -189,7 +189,8 @@ function initNews(me){
  $('#nNew').onclick=()=>open(null);$('#nX').onclick=close;$('#nq').oninput=r;
  form.onsubmit=async e=>{e.preventDefault();const title={},text={};
   for(const l of ['en',...langs]){const k=l==='en'?'':'_'+l;title[l]=$('#nT'+k).value.trim();text[l]=$('#nB'+k).value.trim();if(!title[l]||!text[l]){toast('Fill in title and text in all 4 languages');return}}
-  const sv=$('#nSave');sv.disabled=true;let step='Video upload';
+  const sv=$('#nSave');sv.disabled=true;let step=file?'Video upload':'Save';const err_=$('#nErr');err_.textContent='';
+  const slow=setTimeout(()=>err_.textContent='Still waiting for Firebase. Check that the Firestore database exists, then your connection and ad blocker.',15000);
   try{
    if(file){const task=uploadBytesResumable(ref(storage,'news/'+Date.now()+(file.type==='video/webm'?'.webm':'.mp4')),file,{contentType:file.type});
     task.on('state_changed',t=>sv.textContent='Uploading '+Math.round(t.bytesTransferred/t.totalBytes*100)+'%');await task;vid=await getDownloadURL(task.snapshot.ref);file=null}
@@ -197,7 +198,8 @@ function initNews(me){
    if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,date:today(),createdAt:serverTimestamp()});
    if(old&&old!==vid)drop(old);
    toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');close()}
-  catch(err){console.error(err);toast(step+' failed: '+(err.code||err.message))}
+  catch(err){console.error(err);err_.textContent=step+' failed: '+(err.code||err.message)}
+  clearTimeout(slow);if(!form.hidden&&err_.textContent.startsWith('Still'))err_.textContent='';
   sv.disabled=false;sv.textContent='Save'};
  onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});r()},
   err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
