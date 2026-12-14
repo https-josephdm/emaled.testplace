@@ -87,7 +87,7 @@ details .form{margin-top:8px}
 <div class="app">
 <aside class="side" aria-label="Sidebar">
  <div class="brand">EMALED®</div><div class="role">Admin</div>
- <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="users" data-t="Accounts" data-s="Create moderators and customers, deactivate or revoke access"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 5"/></svg>Accounts</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button><button data-v="audit" data-t="Audit log" data-s="Recent administrative activity"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit log</button></nav>
+ <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="users" data-t="Accounts" data-s="Create moderators and customers, deactivate accounts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 5"/></svg>Accounts</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button><button data-v="audit" data-t="Audit log" data-s="Recent administrative activity"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit log</button></nav>
  <div class="side-foot"><div class="avatar" id="sbAv">EA</div><div style="min-width:0"><b id="sbName">emaled_admin</b><small>Administrator</small></div><button class="btn sm" id="logout" type="button">Log out</button></div>
 </aside>
 <main>
@@ -107,11 +107,11 @@ details .form{margin-top:8px}
  </div>
 </section>
 
-<section class="view" id="users"><div class="card"><div class="bar"><input type="search" id="uq" placeholder="Search name or email" aria-label="Search accounts"><select id="us" aria-label="Filter status"><option>All</option><option>Active</option><option>Deactivated</option><option>Revoked</option></select><button class="btn pri" id="aNew">New account</button></div>
+<section class="view" id="users"><div class="card"><div class="bar"><input type="search" id="uq" placeholder="Search name or email" aria-label="Search accounts"><select id="us" aria-label="Filter status"><option>All</option><option>Active</option><option>Deactivated</option></select><button class="btn pri" id="aNew">New account</button></div>
  <form class="form" id="af" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 style="font-size:16px">New account</h2>
   <label>Full name<input id="aN" required></label><label>Email<input id="aE" type="email" required></label><label>Username (used to log in)<input id="aU" autocomplete="off" required maxlength="30" placeholder="e.g. a.weber"></label><label>Password<input id="aP" type="password" autocomplete="new-password" minlength="8" required></label><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aShow" style="min-width:auto"> Show password</label><label>Role<select id="aR"></select></label>
   <div style="display:flex;gap:8px"><button class="btn pri" type="submit">Create account</button><button class="btn" type="button" id="aX">Cancel</button></div><p id="aErr" role="alert" style="color:var(--bad);margin:0;font-weight:600"></p></form>
- <div class="tw"><table id="ut"></table></div><p class="note">Moderators can log in and manage news. Deactivate (temporary) or revoke access to block them. Customer accounts are saved, but there is no customer area yet.</p></div></section>
+ <div class="tw"><table id="ut"></table></div><p class="note">Moderators can log in and manage news. Deactivate an account to block it. Customer accounts are saved, but there is no customer area yet.</p></div></section>
 <section class="view" id="news"><div class="card">
  <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
  <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
@@ -139,7 +139,7 @@ details .form{margin-top:8px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, setPersistence, inMemoryPersistence, deleteUser } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -216,20 +216,28 @@ function initNews(me){
   err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
  r()}
 /* ---- accounts (Firebase Auth + Firestore "users") ---- */
-function initAccounts(){
- let users=[];const sk={Active:'ok',Deactivated:'warn',Revoked:'bad'},add=$('#af'),roles=['Moderator','Customer'];
+function initAccounts(isAdmin){
+ let ed=null;
+ let users=[];const sk={Active:'ok',Deactivated:'warn',Revoked:'bad'},add=$('#af'),roles=isAdmin?['Moderator','Customer']:['Customer'];
  const maker=getAuth(initializeApp(firebaseConfig,'maker')); /* second session, so the admin stays logged in */
  const fail=e=>{console.error(e);toast('Action failed: '+(e.code||e.message))};
  function r(){const q=$('#uq').value.toLowerCase(),f=$('#us').value;
   const l=users.filter(u=>(f==='All'||u.status===f)&&(u.name+' '+u.username+' '+u.email).toLowerCase().includes(q));
-  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">@${esc(u.username)} · ${esc(u.email)}</span></td><td><select class="rs" data-id="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${roles.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></td><td>${pill(u.status,sk[u.status]||'mute')}</td><td style="text-align:right;white-space:nowrap">${u.status==='Active'?`<button class="btn sm" data-id="${esc(u.id)}" data-s="Deactivated">Deactivate</button> <button class="btn sm bad" data-id="${esc(u.id)}" data-s="Revoked">Revoke access</button>`:`<button class="btn sm" data-id="${esc(u.id)}" data-s="Active">${u.status==='Revoked'?'Restore access':'Reactivate'}</button>`}</td></tr>`).join(''):'<tr><td class="empty" colspan=4>No accounts yet. Click “New account”.</td></tr>')+'</tbody>'}
+  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">@${esc(u.username)} · ${esc(u.email)}</span></td><td>${isAdmin?`<select class="rs" data-id="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${roles.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.role)}</td><td>${pill(u.status,sk[u.status]||'mute')}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-edit="${esc(u.id)}">Edit</button> ${!isAdmin?'':u.status==='Active'?`<button class="btn sm" data-id="${esc(u.id)}" data-s="Deactivated">Deactivate</button>`:`<button class="btn sm" data-id="${esc(u.id)}" data-s="Active">Reactivate</button>`}</td></tr>`).join(''):'<tr><td class="empty" colspan=4>No accounts yet. Click “New account”.</td></tr>')+'</tbody>'}
  async function change(id,data,msg){const u=users.find(x=>x.id===id);try{await updateDoc(doc(db,'users',id),data);log(msg(u));toast('Account updated')}catch(e){fail(e);r()}}
  $('#ut').onchange=e=>{const t=e.target;if(t.matches('.rs'))change(t.dataset.id,{role:t.value},u=>'changed role of @'+u.username+' to '+t.value)};
- $('#ut').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for this account?'))return;change(b.dataset.id,{status:s},u=>'set @'+u.username+' to '+s.toLowerCase())};
+ function form(u){ed=u?u.id:null;add.reset();$('#aErr').textContent='';$('#aP').type='password';
+  for(const id of ['aU','aP','aR','aShow']){const x=$('#'+id);x.disabled=!!u;x.closest('label').style.display=u?'none':''}
+  add.querySelector('h2').textContent=u?'Edit @'+u.username:'New account';add.querySelector('[type=submit]').textContent=u?'Save changes':'Create account';
+  if(u){$('#aN').value=u.name;$('#aE').value=u.email}add.hidden=false;$('#aN').focus()}
+ $('#ut').onclick=e=>{const ebtn=e.target.closest('[data-edit]');if(ebtn)return form(users.find(x=>x.id===ebtn.dataset.edit));const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;change(b.dataset.id,{status:s},u=>'set @'+u.username+' to '+s.toLowerCase())};
  $('#aShow').onchange=e=>$('#aP').type=e.target.checked?'text':'password';
- $('#aNew').onclick=()=>{add.hidden=false;$('#aN').focus()};$('#aX').onclick=()=>add.hidden=true;
+ $('#aNew').onclick=()=>form(null);$('#aX').onclick=()=>add.hidden=true;
  $('#aR').innerHTML=roles.map(x=>`<option>${x}</option>`).join('');
  add.onsubmit=async e=>{e.preventDefault();const name=$('#aN').value.trim(),email=$('#aE').value.trim(),username=$('#aU').value.trim().toLowerCase(),pw=$('#aP').value,role=$('#aR').value,err=$('#aErr'),btn=add.querySelector('[type=submit]');err.textContent='';
+  if(ed){if(!name||!email){err.textContent='Enter a name and an email.';return}
+   btn.disabled=true;try{await updateDoc(doc(db,'users',ed),{name,email});log('edited details of @'+users.find(x=>x.id===ed).username);toast('Account updated');add.hidden=true}
+   catch(x){console.error(x);err.textContent='Could not save: '+(x.code||x.message)}btn.disabled=false;return}
   if(!/^(?=.{3,30}$)[a-z0-9]+([._-][a-z0-9]+)*$/.test(username)||username===ADMIN_USERNAME){err.textContent='Username: 3 to 30 letters or numbers, with single . _ - between them.';return}
   btn.disabled=true;let made;
   try{await setPersistence(maker,inMemoryPersistence);
@@ -240,14 +248,12 @@ function initAccounts(){
    err.textContent=x.code==='auth/email-already-in-use'?'That username is taken.':/operation-not-allowed|admin-restricted/.test(x.code)?'Turn on “Enable create (sign-up)” in Firebase Authentication settings.':'Could not create the account: '+(x.code||x.message)}
   signOut(maker).catch(()=>{});btn.disabled=false};
  $('#uq').oninput=r;$('#us').onchange=r;
- onSnapshot(collection(db,'users'),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));r();const a=users.filter(u=>u.status==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=users.length-a+' inactive or revoked'},fail);
+ onSnapshot(isAdmin?collection(db,'users'):query(collection(db,'users'),where('role','==','Customer')),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));r();const a=users.filter(u=>u.status==='Active').length;if($('#k2')){$('#k2').textContent=a;$('#k2s').textContent=users.length-a+' deactivated'}},fail);
  r()}
 function boot(isAdmin){
- if(!isAdmin){ /* moderators get Overview and News only */
-  $$('.nav button[data-v="users"],.nav button[data-v="audit"],#users,#audit').forEach(x=>x.remove());$('#k2').closest('.kpi').remove()}
  $('#sbName').textContent=me;$('#sbAv').textContent=me.slice(0,2).toUpperCase();$('.side-foot small').textContent=isAdmin?'Administrator':'Moderator';
  initShell('overview');initNews(me);
- if(isAdmin){initAccounts();initAudit()}
+ if(isAdmin){initAccounts(true);initAudit()}
  const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
 }
 /* ---- access gate: the admin, or an active moderator ---- */
@@ -259,7 +265,7 @@ if(!configured){gate.textContent='Firebase is not configured yet. Fill in fireba
 else onAuthStateChanged(auth,u=>{
  if(!u){location.replace('login.html');return}
  if(u.email===ADMIN_EMAIL){enter(true);return}
- stop&&stop();stop=onSnapshot(doc(db,'users',u.uid),d=>{const x=d.data();if(!x||x.status!=='Active'||x.role!=='Moderator')return leave();me=x.username;enter(false)},leave);
+ location.replace('moderator-dashboard.html');
 });
 </script>
 </body></html>
