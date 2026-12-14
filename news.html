@@ -7503,7 +7503,7 @@ import { firebaseConfig } from "./firebase-config.js";
   if (!api) return;
   if (String(firebaseConfig.apiKey).startsWith("PASTE")) { api.demo(); return; } /* not configured yet: show demo layout */
   try {
-    const db = getFirestore(initializeApp(firebaseConfig));
+    const db = getFirestore(initializeApp(firebaseConfig), "default");
     /* Visitors can only ever read published posts (enforced by firestore.rules). */
     onSnapshot(query(collection(db, "news"), where("status", "==", "published")), function (snap) {
       api.set(snap.docs.map(function (d) {
