@@ -142,7 +142,7 @@ import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
-const fbApp=configured?initializeApp(firebaseConfig):null,auth=configured?getAuth(fbApp):null,db=configured?getFirestore(fbApp):null;
+const fbApp=configured?initializeApp(firebaseConfig):null,auth=configured?getAuth(fbApp):null,db=configured?getFirestore(fbApp,"default"):null;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
