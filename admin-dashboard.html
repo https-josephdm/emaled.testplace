@@ -131,14 +131,14 @@ details .form{margin-top:8px}
 
 <section class="view" id="audit"><div class="card"><ul class="list" id="al"></ul></div></section>
 
- <p class="note">News is live (Firebase). Accounts and the audit log are still sample data.</p>
+ <p class="note">News and the audit log are live (Firebase). Accounts are still sample data.</p>
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -156,6 +156,11 @@ function initShell(first){
   $('#theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('th',th)}catch(e){}};
   let v=first;try{v=sessionStorage.getItem('v')||first}catch(e){} if(!$('#'+v))v=first;show(v);
 }
+/* ---- audit log (Firestore, newest 100) ---- */
+function log(action){return addDoc(collection(db,'audit'),{action:action.slice(0,300),by:ADMIN_USERNAME,at:serverTimestamp()}).catch(e=>{console.error(e);toast('Audit log not saved: '+(e.code||e.message))})}
+function initAudit(){const empty=t=>`<li class="empty">${esc(t)}</li>`;$('#al').innerHTML=empty('Loading…');
+ onSnapshot(query(collection(db,'audit'),orderBy('at','desc'),limit(100)),s=>{$('#al').innerHTML=s.empty?empty('No activity yet.'):s.docs.map(d=>{const x=d.data(),t=x.at?x.at.toDate().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Just now';return `<li><span class="dot"></span><div class="grow"><b>${esc(x.by)}</b> ${esc(x.action)}<small>${esc(t)}</small></div></li>`}).join('')},
+  e=>{console.error(e);$('#al').innerHTML=empty('Could not load the audit log ('+e.code+'). Publish the latest Firestore rules.')})}
 /* ---- news management (Firebase Firestore) ---- */
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>800000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>800000?rej(new Error('big')):res(d)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
 function initNews(me){
@@ -179,8 +184,8 @@ function initNews(me){
  $('#nt').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=posts.find(x=>x.id===b.dataset.id);if(!p)return;
   try{
    if(b.dataset.act==='e')return open(p);
-   if(b.dataset.act==='t'){const n=p.status==='published'?'hidden':'published';await updateDoc(doc(db,'news',p.id),{status:n,updatedAt:serverTimestamp()});toast(n==='published'?'Post is now visible':'Post hidden from the website')}
-   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));drop(p.video);toast('Post deleted')}
+   if(b.dataset.act==='t'){const n=p.status==='published'?'hidden':'published';await updateDoc(doc(db,'news',p.id),{status:n,updatedAt:serverTimestamp()});log((n==='published'?'showed':'hid')+' news post “'+(p.title.en||'')+'”');toast(n==='published'?'Post is now visible':'Post hidden from the website')}
+   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));drop(p.video);log('deleted news post “'+(p.title.en||'')+'”');toast('Post deleted')}
   }catch(err){console.error(err);toast('Action failed. Check your connection and Firestore rules.')}};
  $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const isV=/^video\/(mp4|webm)$/.test(f.type);
   if(!(isV||f.type.startsWith('image/'))||f.size>(isV?50:15)*1048576){toast('Choose a picture under 15 MB or an MP4/WebM under 50 MB');e.target.value='';return}
@@ -197,7 +202,8 @@ function initNews(me){
    step='Save';const data={title,text,status:$('#nS').value,image:okImg(img)?img:'',video:vid,author:me,updatedAt:serverTimestamp()};
    if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,date:today(),createdAt:serverTimestamp()});
    if(old&&old!==vid)drop(old);
-   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');close()}
+   log((ed?'edited':data.status==='published'?'published':'saved hidden')+' news post “'+title.en+'”');
+   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');if(ed)close();else open(null)}
   catch(err){console.error(err);err_.textContent=step+' failed: '+(err.code||err.message)}
   clearTimeout(slow);if(!form.hidden&&err_.textContent.startsWith('Still'))err_.textContent='';
   sv.disabled=false;sv.textContent='Save'};
@@ -214,9 +220,9 @@ function initAccounts(c){
    const role=m&&c.roles.length>1?`<select class="rs" data-i="${u.i}" aria-label="Role for ${esc(u.n)}">${c.roles.map(x=>`<option${x===u.r?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.r);
    const rp=`<button class="btn sm" data-pw="${u.i}">Reset password</button> `;const acts=!m?'<small style="color:var(--muted)">No access</small>':rp+(u.s==='Active'?`<button class="btn sm" data-s="Deactivated" data-i="${u.i}">Deactivate</button> <button class="btn sm bad" data-s="Revoked" data-i="${u.i}">Revoke access</button>`:`<button class="btn sm" data-s="Active" data-i="${u.i}">${u.s==='Revoked'?'Restore access':'Reactivate'}</button>`);
    return `<tr><td><b>${esc(u.n)}</b><span class="sub">@${esc(u.u)} · ${esc(u.e)}</span></td><td>${role}</td><td>${pill(u.s,sk[u.s])}</td><td style="text-align:right;white-space:nowrap">${acts}</td></tr>`}).join(''):'<tr><td class="empty" colspan=4>No accounts found.</td></tr>')+'</tbody>';
-  $$('#ut .rs').forEach(s=>s.onchange=()=>{users[s.dataset.i].r=s.value;toast('Role changed to '+s.value);c.onChange&&c.onChange()});
-  $$('#ut [data-pw]').forEach(x=>x.onclick=()=>{const u=users[x.dataset.pw],p=prompt('New password for @'+u.u+' (min. 8 characters):');if(p===null)return;if(p.length<8){toast('Password too short');return}toast('Password reset for @'+u.u)});
-  $$('#ut [data-s]').forEach(b=>b.onclick=()=>{const u=users[b.dataset.i],s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for '+u.n+'?'))return;u.s=s;toast(u.n+': '+s.toLowerCase());r();c.onChange&&c.onChange()})}
+  $$('#ut .rs').forEach(s=>s.onchange=()=>{users[s.dataset.i].r=s.value;toast('Role changed to '+s.value);log('changed role of '+users[s.dataset.i].n+' to '+s.value+' (sample account)');c.onChange&&c.onChange()});
+  $$('#ut [data-pw]').forEach(x=>x.onclick=()=>{const u=users[x.dataset.pw],p=prompt('New password for @'+u.u+' (min. 8 characters):');if(p===null)return;if(p.length<8){toast('Password too short');return}toast('Password reset for @'+u.u);log('reset password for @'+u.u+' (sample account)')});
+  $$('#ut [data-s]').forEach(b=>b.onclick=()=>{const u=users[b.dataset.i],s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for '+u.n+'?'))return;u.s=s;toast(u.n+': '+s.toLowerCase());log('set '+u.n+' to '+s.toLowerCase()+' (sample account)');r();c.onChange&&c.onChange()})}
  $('#aShow').onchange=e=>$('#aP').type=e.target.checked?'text':'password';
  $('#aNew').onclick=()=>{add.hidden=false;$('#aN').focus()};$('#aX').onclick=()=>add.hidden=true;
  $('#aR').innerHTML=c.createRoles.map(x=>`<option>${x}</option>`).join('');
@@ -225,20 +231,20 @@ function initAccounts(c){
   if(pw.length<8){toast('Password must be at least 8 characters');return}
   if(users.some(u=>u.u===un)){toast('That username is taken');return}
   if(users.some(u=>u.e.toLowerCase()===m.toLowerCase())){toast('That email already has an account');return}
-  users.unshift({n,e:m,u:un,r:$('#aR').value,s:'Active'});add.reset();add.hidden=true;toast($('#aR').value+' account created');r();c.onChange&&c.onChange()};
+  users.unshift({n,e:m,u:un,r:$('#aR').value,s:'Active'});add.reset();add.hidden=true;toast($('#aR').value+' account created');log('created '+$('#aR').value+' account for '+n+' (sample account)');r();c.onChange&&c.onChange()};
  $('#uq').oninput=r;$('#us').onchange=r;r();return users}
 function boot(){
-const audit=[['Sofia Reyes','approved news post “New certification”','Today 11:02'],['Admin Team','changed role of Tim Hartmann to Moderator','Today 09:40'],['Admin Team','revoked access for l.bianchi@clinic.example','Yesterday 17:15'],['System','nightly backup completed','Yesterday 03:00']];
 let U;
 function kp(){const a=U.filter(u=>u.s==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=U.length-a+' inactive or revoked'}
 initShell('overview');
 U=initAccounts({users:[{n:'Anna Weber',u:'a.weber',e:'a.weber@klinikum.example',r:'Customer',s:'Active'},{n:'Jonas Keller',u:'j.keller',e:'j.keller@praxis.example',r:'Customer',s:'Active'},{n:'Maria Santos',u:'m.santos',e:'m.santos@hospital.example',r:'Customer',s:'Active'},{n:'Luca Bianchi',u:'l.bianchi',e:'l.bianchi@clinic.example',r:'Customer',s:'Revoked'},{n:'Old Account',u:'old.account',e:'old@praxis.example',r:'Customer',s:'Deactivated'},{n:'Sofia Reyes',u:'sofia',e:'sofia@emaled.example',r:'Moderator',s:'Active'},{n:'Tim Hartmann',u:'tim',e:'tim@emaled.example',r:'Moderator',s:'Active'},{n:'Admin Team',u:'admin',e:'admin@emaled.example',r:'Admin',s:'Active'}],roles:['Customer','Moderator'],createRoles:['Moderator','Customer'],canManage:u=>u.r!=='Admin',onChange:()=>kp()});
 initNews(ADMIN_USERNAME);kp();
-$('#al').innerHTML=audit.map(a=>`<li><span class="dot"></span><div class="grow"><b>${a[0]}</b> ${a[1]}<small>${a[2]}</small></div></li>`).join('');
+initAudit();
+const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
 }
 /* ---- access gate: only the Firebase admin account gets in ---- */
 const gate=$('#gate');let booted=false;
-$('#logout').onclick=async()=>{try{await signOut(auth)}catch(e){}location.replace('login.html')};
+$('#logout').onclick=async()=>{try{await Promise.race([log('logged out'),new Promise(r=>setTimeout(r,1500))]);await signOut(auth)}catch(e){}location.replace('login.html')};
 if(!configured){gate.textContent='Firebase is not configured yet. Fill in firebase-config.js (see SETUP.md).'}
 else onAuthStateChanged(auth,u=>{
  if(!u||u.email!==ADMIN_EMAIL){if(u)signOut(auth);location.replace('login.html');return}
