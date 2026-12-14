@@ -78,6 +78,8 @@ body.authed .gate{display:none}
 details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
 details .form{margin-top:8px}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:40;width:260px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.menu-btn{display:inline-flex}.cols{grid-template-columns:1fr}}
+.side-foot{flex-wrap:wrap}.side-foot #logout{width:100%;justify-content:center;white-space:nowrap}
+.form textarea{min-height:96px;resize:vertical}
 </style>
 </head>
 <body>
@@ -85,8 +87,8 @@ details .form{margin-top:8px}
 <div class="app">
 <aside class="side" aria-label="Sidebar">
  <div class="brand">EMALED®</div><div class="role">Admin</div>
- <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="users" data-t="Accounts" data-s="Create moderators and customers, deactivate or revoke access"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 5"/></svg>Accounts</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button><button data-v="orders" data-t="Orders" data-s="All customer orders"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Orders</button><button data-v="products" data-t="Products" data-s="Publish or unpublish products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Products</button><button data-v="documents" data-t="Documents" data-s="Publish or unpublish downloads for customers"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>Documents</button><button data-v="audit" data-t="Audit log" data-s="Recent administrative activity"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit log</button></nav>
- <div class="side-foot"><div class="avatar" id="sbAv">EA</div><div style="min-width:0"><b id="sbName">emaled_admin</b><small>Administrator</small></div><button class="btn sm" id="logout" style="margin-left:auto">Log out</button></div>
+ <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="users" data-t="Accounts" data-s="Create moderators and customers, deactivate or revoke access"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 5"/></svg>Accounts</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button><button data-v="audit" data-t="Audit log" data-s="Recent administrative activity"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit log</button></nav>
+ <div class="side-foot"><div class="avatar" id="sbAv">EA</div><div style="min-width:0"><b id="sbName">emaled_admin</b><small>Administrator</small></div><button class="btn sm" id="logout" type="button">Log out</button></div>
 </aside>
 <main>
  <div class="top">
@@ -96,14 +98,12 @@ details .form{margin-top:8px}
  
 <section class="view" id="overview">
  <div class="grid kpis">
-  <div class="card kpi"><small>Revenue (Nov)</small><b>€184k</b><span class="up">▲ 12% vs Oct</span></div>
-  <div class="card kpi"><small>Open orders</small><b id="k1">0</b><span>awaiting action</span></div>
+  <div class="card kpi"><small>Published posts</small><b id="k1">0</b><span>visible on the News page</span></div>
+  <div class="card kpi"><small>Hidden posts</small><b id="k3">0</b><span>saved, not visible</span></div>
   <div class="card kpi"><small>Active accounts</small><b id="k2">0</b><span id="k2s"></span></div>
-  <div class="card kpi"><small>Low stock items</small><b id="k3">0</b><span class="down">reorder needed</span></div>
  </div>
- <div class="grid cols">
-  <div class="card"><h2>Orders per month</h2><svg class="chart" id="ch" role="img" aria-label="Orders per month bar chart"></svg></div>
-  <div class="card"><h2>System status</h2><ul class="list"><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Website<small>Operational</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Order system<small>Operational</small></div></li><li><span class="dot" style="background:var(--warn)"></span><div class="grow">Email delivery<small>Delayed (~4 min)</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Backups<small>Last run 03:00</small></div></li></ul></div>
+ <div class="grid">
+ <div class="card"><h2>System status</h2><ul class="list"><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Website<small>Operational</small></div></li><li><span class="dot" style="background:var(--warn)"></span><div class="grow">Email delivery<small>Delayed (~4 min)</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Backups<small>Last run 03:00</small></div></li></ul></div>
  </div>
 </section>
 
@@ -115,22 +115,23 @@ details .form{margin-top:8px}
 <section class="view" id="news"><div class="card">
  <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
  <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
+  <label>Picture or video (optional, video max 50 MB)<input id="nI" type="file" accept="image/*,video/mp4,video/webm"></label><div id="nP"></div>
   <label>Title (English)<input id="nT" required maxlength="200"></label>
-  <label>Text (English)<textarea id="nB" rows="5" maxlength="5000"></textarea></label>
-  <details id="nTr"><summary>Translations (optional)</summary><div class="form"><label>Title (Spanish)<input id="nT_es" maxlength="200"></label><label>Text (Spanish)<textarea id="nB_es" rows="3" maxlength="5000"></textarea></label><label>Title (Portuguese)<input id="nT_pt" maxlength="200"></label><label>Text (Portuguese)<textarea id="nB_pt" rows="3" maxlength="5000"></textarea></label><label>Title (German)<input id="nT_de" maxlength="200"></label><label>Text (German)<textarea id="nB_de" rows="3" maxlength="5000"></textarea></label></div></details>
-  <label>Date<input id="nD" type="date" required></label>
-  <label>Image (optional, resized automatically)<input id="nI" type="file" accept="image/*"></label><div id="nP"></div>
-  <label>Video file (optional, e.g. sampnews.mp4)<input id="nV" placeholder="sampnews.mp4" maxlength="120"></label>
+  <label>Text (English)<textarea id="nB" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (Spanish)<input id="nT_es" required maxlength="200"></label>
+  <label>Text (Spanish)<textarea id="nB_es" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (Portuguese)<input id="nT_pt" required maxlength="200"></label>
+  <label>Text (Portuguese)<textarea id="nB_pt" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (German)<input id="nT_de" required maxlength="200"></label>
+  <label>Text (German)<textarea id="nB_de" rows="4" required maxlength="5000"></textarea></label>
   <label>Status<select id="nS"><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
   <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="nSave">Save</button><button class="btn" type="button" id="nX">Cancel</button></div></form>
  <div class="tw"><table id="nt"></table></div>
- <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; a video is only shown there.</p></div></section>
+ <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; the date is set automatically when you create a post.</p></div></section>
 
-<section class="view" id="orders"><div class="card"><div class="bar"><input type="search" id="oq" placeholder="Search orders or customers" aria-label="Search orders"></div><div class="tw"><table id="ot"></table></div></div></section>
-<section class="view" id="products"><div class="card"><div class="bar"><input type="search" id="productsq" placeholder="Search products" aria-label="Search products"><select id="productsf" aria-label="Filter status"><option>All</option><option>Published</option><option>Unpublished</option></select><span id="productsc" style="color:var(--muted);font-size:13px"></span></div><div class="tw"><table id="productst"></table></div><p class="note">Published items are visible to customers. Unpublished items are hidden but kept.</p></div></section><section class="view" id="documents"><div class="card"><div class="bar"><input type="search" id="documentsq" placeholder="Search documents" aria-label="Search documents"><select id="documentsf" aria-label="Filter status"><option>All</option><option>Published</option><option>Unpublished</option></select><span id="documentsc" style="color:var(--muted);font-size:13px"></span></div><div class="tw"><table id="documentst"></table></div><p class="note">Published items are visible to customers. Unpublished items are hidden but kept.</p></div></section>
 <section class="view" id="audit"><div class="card"><ul class="list" id="al"></ul></div></section>
 
- <p class="note">News is live (Firebase). Accounts, orders, products, documents and the audit log are still sample data.</p>
+ <p class="note">News is live (Firebase). Accounts and the audit log are still sample data.</p>
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -138,6 +139,7 @@ details .form{margin-top:8px}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
 const fbApp=configured?initializeApp(firebaseConfig):null,auth=configured?getAuth(fbApp):null,db=configured?getFirestore(fbApp):null;
@@ -154,47 +156,50 @@ function initShell(first){
   $('#theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('th',th)}catch(e){}};
   let v=first;try{v=sessionStorage.getItem('v')||first}catch(e){} if(!$('#'+v))v=first;show(v);
 }
-function bars(svg,data,labels){const W=600,H=200,p=26,max=Math.max(...data)*1.15,bw=(W-p*2)/data.length;let h='';
- for(let i=0;i<=3;i++){const y=H-p-(H-p*2)*i/3;h+=`<line class="g" x1="${p}" x2="${W-p}" y1="${y}" y2="${y}"/><text x="${p-6}" y="${y+4}" text-anchor="end">${Math.round(max*i/3)}</text>`}
- data.forEach((d,i)=>{const bh=(H-p*2)*d/max,x=p+i*bw+bw*.2;h+=`<rect class="b" rx="4" x="${x}" y="${H-p-bh}" width="${bw*.6}" height="${bh}"><title>${labels[i]}: ${d}</title></rect><text x="${x+bw*.3}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`});
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h}
 /* ---- news management (Firebase Firestore) ---- */
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>800000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>800000?rej(new Error('big')):res(d)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
 function initNews(me){
  const col=collection(db,'news'),langs=['es','pt','de'],sk={published:'ok',hidden:'mute'};
- let posts=[],ed=null,img='';
+ let posts=[],ed=null,img='',vid='',file=null,url='',old='';
+ const storage=getStorage(fbApp),drop=u=>{if(String(u).startsWith('https://'))deleteObject(ref(storage,u)).catch(console.warn)};
  const form=$('#nf'),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  const okImg=u=>/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||'');
- function pv(){$('#nP').innerHTML=okImg(img)?`<img src="${img}" alt="Selected image" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px"><button type="button" class="btn sm bad" id="nRm">Remove image</button>`:'';const r=$('#nRm');if(r)r.onclick=()=>{img='';$('#nI').value='';pv()}}
- function open(p){ed=p?p.id:null;img=p?(p.image||''):'';$('#nI').value='';pv();form.hidden=false;
-  $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nD').value=p?p.date:today();$('#nV').value=p?(p.video||''):'';$('#nS').value=p?p.status:'published';
+ function pv(){if(url)URL.revokeObjectURL(url);url=file?URL.createObjectURL(file):'';const v=url||vid;
+  $('#nP').innerHTML=(v?`<video src="${esc(v)}" controls muted style="max-height:180px;max-width:100%;border-radius:10px;display:block;margin-bottom:8px"></video>`:okImg(img)?`<img src="${img}" alt="Selected picture" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px">`:'')+(v||img?'<button type="button" class="btn sm bad" id="nRm">Remove</button>':'');
+  const r=$('#nRm');if(r)r.onclick=()=>{img=vid='';file=null;$('#nI').value='';pv()}}
+ function open(p){ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';pv();form.hidden=false;
+  $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nS').value=p?p.status:'published';
   langs.forEach(l=>{$('#nT_'+l).value=p?(p.title[l]||''):'';$('#nB_'+l).value=p?(p.text[l]||''):''});
-  $('#nTr').open=!!p&&langs.some(l=>p.title[l]||p.text[l]);$('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
+  $('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
  function close(){form.hidden=true;ed=null}
  function r(){const q=$('#nq').value.toLowerCase();
-  const l=posts.filter(p=>(Object.values(p.title).join(' ')+' '+Object.values(p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>a.date<b.date?1:-1);
+  const l=posts.filter(p=>(Object.values(p.title).join(' ')+' '+Object.values(p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  $('#k1').textContent=posts.filter(p=>p.status==='published').length;$('#k3').textContent=posts.filter(p=>p.status!=='published').length;
   $('#nt').innerHTML='<thead><tr><th>Title</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(p=>{const t=p.title.en||'',b=p.text.en||'';return `<tr><td style="display:flex;gap:10px;align-items:center">${okImg(p.image)?`<img src="${p.image}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<div><b>${esc(t)}</b><span class="sub">${esc(b.slice(0,70))}${b.length>70?'…':''}</span></div></td><td>${esc(p.author||'')}</td><td>${esc(p.date)}</td><td>${pill(p.status==='published'?'Published':'Hidden',sk[p.status])}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="t" data-id="${esc(p.id)}">${p.status==='published'?'Hide':'Show'}</button> <button class="btn sm" data-act="e" data-id="${esc(p.id)}">Edit</button> <button class="btn sm bad" data-act="d" data-id="${esc(p.id)}">Delete</button></td></tr>`}).join(''):'<tr><td class="empty" colspan=5>No posts yet. Click “New post”.</td></tr>')+'</tbody>'}
  $('#nt').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=posts.find(x=>x.id===b.dataset.id);if(!p)return;
   try{
    if(b.dataset.act==='e')return open(p);
    if(b.dataset.act==='t'){const n=p.status==='published'?'hidden':'published';await updateDoc(doc(db,'news',p.id),{status:n,updatedAt:serverTimestamp()});toast(n==='published'?'Post is now visible':'Post hidden from the website')}
-   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));toast('Post deleted')}
+   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));drop(p.video);toast('Post deleted')}
   }catch(err){console.error(err);toast('Action failed. Check your connection and Firestore rules.')}};
- $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  if(!f.type.startsWith('image/')||f.size>15*1024*1024){toast('Please choose an image under 15 MB');e.target.value='';return}
-  try{img=await shrink(f);pv()}catch(err){toast('Could not use that image. Try a smaller one.');e.target.value=''}};
+ $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const isV=/^video\/(mp4|webm)$/.test(f.type);
+  if(!(isV||f.type.startsWith('image/'))||f.size>(isV?50:15)*1048576){toast('Choose a picture under 15 MB or an MP4/WebM under 50 MB');e.target.value='';return}
+  if(isV){file=f;img=vid='';pv();return}
+  try{img=await shrink(f);file=null;vid='';pv()}catch(err){toast('Could not use that picture. Try a smaller one.');e.target.value=''}};
  $('#nNew').onclick=()=>open(null);$('#nX').onclick=close;$('#nq').oninput=r;
- form.onsubmit=async e=>{e.preventDefault();const en=$('#nT').value.trim();if(!en)return;
-  const v=$('#nV').value.trim();if(v&&!/^[\w][\w.\/-]*\.(mp4|webm)$/i.test(v)){toast('Video must be a file name like sampnews.mp4');return}
-  const title={en},text={},eb=$('#nB').value.trim();if(eb)text.en=eb;
-  langs.forEach(l=>{const t=$('#nT_'+l).value.trim(),x=$('#nB_'+l).value.trim();if(t)title[l]=t;if(x)text[l]=x});
-  const data={title,text,date:$('#nD').value||today(),status:$('#nS').value,image:okImg(img)?img:'',video:v,author:me,updatedAt:serverTimestamp()};
-  const sv=$('#nSave');sv.disabled=true;
-  try{if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,createdAt:serverTimestamp()});
+ form.onsubmit=async e=>{e.preventDefault();const title={},text={};
+  for(const l of ['en',...langs]){const k=l==='en'?'':'_'+l;title[l]=$('#nT'+k).value.trim();text[l]=$('#nB'+k).value.trim();if(!title[l]||!text[l]){toast('Fill in title and text in all 4 languages');return}}
+  const sv=$('#nSave');sv.disabled=true;let step='Video upload';
+  try{
+   if(file){const task=uploadBytesResumable(ref(storage,'news/'+Date.now()+(file.type==='video/webm'?'.webm':'.mp4')),file,{contentType:file.type});
+    task.on('state_changed',t=>sv.textContent='Uploading '+Math.round(t.bytesTransferred/t.totalBytes*100)+'%');await task;vid=await getDownloadURL(task.snapshot.ref);file=null}
+   step='Save';const data={title,text,status:$('#nS').value,image:okImg(img)?img:'',video:vid,author:me,updatedAt:serverTimestamp()};
+   if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,date:today(),createdAt:serverTimestamp()});
+   if(old&&old!==vid)drop(old);
    toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');close()}
-  catch(err){console.error(err);toast('Save failed. Check your connection and Firestore rules.')}
-  sv.disabled=false};
- onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||''}});r()},
+  catch(err){console.error(err);toast(step+' failed: '+(err.code||err.message))}
+  sv.disabled=false;sv.textContent='Save'};
+ onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});r()},
   err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
  r()}
 /* ---- shared: account management ---- */
@@ -220,31 +225,13 @@ function initAccounts(c){
   if(users.some(u=>u.e.toLowerCase()===m.toLowerCase())){toast('That email already has an account');return}
   users.unshift({n,e:m,u:un,r:$('#aR').value,s:'Active'});add.reset();add.hidden=true;toast($('#aR').value+' account created');r();c.onChange&&c.onChange()};
  $('#uq').oninput=r;$('#us').onchange=r;r();return users}
-/* ---- shared: publish / unpublish lists (products, documents) ---- */
-function initPub(id,items,cols,what){
- const sk={Published:'ok',Unpublished:'mute'};
- function r(){const q=$('#'+id+'q').value.toLowerCase(),f=$('#'+id+'f').value;
-  const l=items.map((x,i)=>({...x,i})).filter(x=>(f==='All'||x.s===f)&&cols.map(c=>x[c[1]]).join(' ').toLowerCase().includes(q));
-  $('#'+id+'t').innerHTML='<thead><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'<th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(x=>`<tr>${cols.map((c,j)=>`<td>${j?esc(x[c[1]]):'<b>'+esc(x[c[1]])+'</b>'}</td>`).join('')}<td>${pill(x.s,sk[x.s])}</td><td style="text-align:right"><button class="btn sm ${x.s==='Published'?'':'pri'}" data-i="${x.i}">${x.s==='Published'?'Unpublish':'Publish'}</button></td></tr>`).join(''):`<tr><td class="empty" colspan=${cols.length+2}>Nothing found.</td></tr>`)+'</tbody>';
-  $$('#'+id+'t [data-i]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.i];x.s=x.s==='Published'?'Unpublished':'Published';toast(x.n+(x.s==='Published'?' is now visible to customers':' is hidden from customers'));r();$('#'+id+'c').textContent=items.filter(i=>i.s==='Published').length+' of '+items.length+' published'})}
- $('#'+id+'q').oninput=r;$('#'+id+'f').onchange=r;r();$('#'+id+'c').textContent=items.filter(i=>i.s==='Published').length+' of '+items.length+' published'}
-
 function boot(){
-let orders=[{id:'EM-24118',c:'St. Elisabeth Klinikum',t:'€18,400',st:'Shipping'},{id:'EM-24101',c:'Praxis Keller',t:'€2,640',st:'Pending'},{id:'EM-24093',c:'St. Elisabeth Klinikum',t:'€9,720',st:'In production'},{id:'EM-24077',c:'Hospital San Pedro',t:'€31,200',st:'Pending'},{id:'EM-23977',c:'St. Elisabeth Klinikum',t:'€6,150',st:'Delivered'},{id:'EM-23944',c:'Clinica Bianchi',t:'€4,900',st:'Cancelled'}];
-const prods=[{n:'Operating Light OL-700',sku:'OL-700',cat:'Operating',stock:12,p:'€9,200'},{n:'Operating Light OL-500',sku:'OL-500',cat:'Operating',stock:4,p:'€7,300'},{n:'Examination Light EL-300',sku:'EL-300',cat:'Examination',stock:38,p:'€1,620'},{n:'Examination Light EL-150',sku:'EL-150',cat:'Examination',stock:3,p:'€980'},{n:'Ceiling System CS-2',sku:'CS-2',cat:'Ceiling',stock:9,p:'€6,150'}];
-const audit=[['Sofia Reyes','approved news post “New certification”','Today 11:02'],['Admin Team','changed role of Tim Hartmann to Moderator','Today 09:40'],['Admin Team','revoked access for l.bianchi@clinic.example','Yesterday 17:15'],['System','nightly backup completed','Yesterday 03:00'],['Admin Team','updated price of OL-500','06 Dec 14:22']];
-const sk={Shipping:'info',Pending:'warn','In production':'info',Delivered:'ok',Cancelled:'bad'};
+const audit=[['Sofia Reyes','approved news post “New certification”','Today 11:02'],['Admin Team','changed role of Tim Hartmann to Moderator','Today 09:40'],['Admin Team','revoked access for l.bianchi@clinic.example','Yesterday 17:15'],['System','nightly backup completed','Yesterday 03:00']];
 let U;
-function kp(){$('#k1').textContent=orders.filter(o=>o.st==='Pending'||o.st==='In production').length;const a=U.filter(u=>u.s==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=U.length-a+' inactive or revoked';$('#k3').textContent=prods.filter(p=>p.stock<5).length}
-function rO(){const q=$('#oq').value.toLowerCase();const l=orders.map((o,i)=>({...o,i})).filter(o=>(o.id+o.c).toLowerCase().includes(q));
- $('#ot').innerHTML='<thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>'+l.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.c)}</td><td>${o.t}</td><td><select class="os" data-i="${o.i}" aria-label="Status of ${o.id}">${Object.keys(sk).map(x=>`<option${x===o.st?' selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';
- $$('.os').forEach(s=>s.onchange=()=>{orders[s.dataset.i].st=s.value;toast('Order status updated');kp()})}
+function kp(){const a=U.filter(u=>u.s==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=U.length-a+' inactive or revoked'}
 initShell('overview');
 U=initAccounts({users:[{n:'Anna Weber',u:'a.weber',e:'a.weber@klinikum.example',r:'Customer',s:'Active'},{n:'Jonas Keller',u:'j.keller',e:'j.keller@praxis.example',r:'Customer',s:'Active'},{n:'Maria Santos',u:'m.santos',e:'m.santos@hospital.example',r:'Customer',s:'Active'},{n:'Luca Bianchi',u:'l.bianchi',e:'l.bianchi@clinic.example',r:'Customer',s:'Revoked'},{n:'Old Account',u:'old.account',e:'old@praxis.example',r:'Customer',s:'Deactivated'},{n:'Sofia Reyes',u:'sofia',e:'sofia@emaled.example',r:'Moderator',s:'Active'},{n:'Tim Hartmann',u:'tim',e:'tim@emaled.example',r:'Moderator',s:'Active'},{n:'Admin Team',u:'admin',e:'admin@emaled.example',r:'Admin',s:'Active'}],roles:['Customer','Moderator'],createRoles:['Moderator','Customer'],canManage:u=>u.r!=='Admin',onChange:()=>kp()});
 initNews(ADMIN_USERNAME);kp();
-bars($('#ch'),[41,48,39,55,62,58,71,66,74,80,77,92],['J','F','M','A','M','J','J','A','S','O','N','D']);
-$('#oq').oninput=rO;rO();
-initPub('products',[{n:'Operating Light OL-700',sku:'OL-700',cat:'Operating',p:'€9,200',s:'Published'},{n:'Operating Light OL-500',sku:'OL-500',cat:'Operating',p:'€7,300',s:'Published'},{n:'Examination Light EL-300',sku:'EL-300',cat:'Examination',p:'€1,620',s:'Published'},{n:'Examination Light EL-150',sku:'EL-150',cat:'Examination',p:'€980',s:'Published'},{n:'Ceiling System CS-2',sku:'CS-2',cat:'Ceiling',p:'€6,150',s:'Published'},{n:'Ceiling System CS-3',sku:'CS-3',cat:'Ceiling',p:'€7,400',s:'Unpublished'}],[['Product','n'],['SKU','sku'],['Category','cat'],['Price','p']]);initPub('documents',[{n:'OL-700 User manual (EN)',ty:'Manual',sz:'PDF · 4.2 MB',s:'Published'},{n:'EL-300 User manual (EN)',ty:'Manual',sz:'PDF · 3.1 MB',s:'Published'},{n:'CE conformity OL-700',ty:'Certificate',sz:'PDF · 0.4 MB',s:'Published'},{n:'ISO 13485 certificate',ty:'Certificate',sz:'PDF · 0.3 MB',s:'Published'},{n:'CS-3 Product brochure',ty:'Brochure',sz:'PDF · 2.8 MB',s:'Unpublished'},{n:'OL-500 User manual (EN)',ty:'Manual',sz:'PDF · 3.9 MB',s:'Unpublished'}],[['Document','n'],['Type','ty'],['File','sz']]);
 $('#al').innerHTML=audit.map(a=>`<li><span class="dot"></span><div class="grow"><b>${a[0]}</b> ${a[1]}<small>${a[2]}</small></div></li>`).join('');
 }
 /* ---- access gate: only the Firebase admin account gets in ---- */
