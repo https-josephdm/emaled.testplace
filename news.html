@@ -7458,18 +7458,18 @@ var L={
 function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en"}
 function pick(o,l,d){return o?(o[l]||o.en||d):d}
 function safeImg(u){return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||"")?u:""}
-function safeVid(u){return /^[\w][\w.\/-]*\.(mp4|webm)$/i.test(u||"")?u:""}
+function safeVid(u){return /^([\w][\w.\/-]*\.(mp4|webm)$|https:\/\/firebasestorage\.googleapis\.com\/)/i.test(u||"")?u:""}
 function fmt(d,l){try{return new Date(d+"T00:00:00").toLocaleDateString({en:"en-GB",es:"es-ES",pt:"pt-PT",de:"de-DE"}[l],{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function card(n,l,i){
  var im=safeImg(n.image),img=im?'style="background-image:url(\''+im+'\')"':'';
- return '<article class="nw-card"><div class="nw-img" '+img+'>'+(im?'':L[l].ph)+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p>'+esc(pick(n.text,l,L[l].text))+'</p></div></article>';
+ return '<article class="nw-card"><div class="nw-img" '+img+'>'+(safeVid(n.video)?'<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover" src="'+esc(n.video)+'"></video>':(im?'':L[l].ph))+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p>'+esc(pick(n.text,l,L[l].text))+'</p></div></article>';
 }
 function render(){
  if(!ready)return;
  var l=lang(),feat=document.getElementById("nwFeat"),sideEl=document.getElementById("nwSide"),prevEl=document.getElementById("nwPrev"),lm=document.getElementById("nwLblMonth"),lp=document.getElementById("nwLblPrev");
  if(!NEWS.length){feat.dataset.key="";feat.innerHTML='<div class="nw-body"><p class="nw-empty">'+esc(L[l].empty)+'</p></div>';sideEl.innerHTML="";prevEl.innerHTML="";lm.textContent="";lp.textContent="";return}
- var items=NEWS.slice().sort(function(a,b){return a.date<b.date?1:-1});
+ var items=NEWS.slice().sort(function(a,b){return b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)});
  var f=items[0],ym=f.date.slice(0,7);
  var py=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1);
  var pm=py.getFullYear()+"-"+String(py.getMonth()+1).padStart(2,"0");
@@ -7496,7 +7496,7 @@ new MutationObserver(render).observe(document.documentElement,{attributes:true,a
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 (async function () {
   const api = window.emaledNews;
@@ -7505,12 +7505,18 @@ import { firebaseConfig } from "./firebase-config.js";
   try {
     const db = getFirestore(initializeApp(firebaseConfig));
     /* Visitors can only ever read published posts (enforced by firestore.rules). */
-    const snap = await getDocs(query(collection(db, "news"), where("status", "==", "published")));
-    api.set(snap.docs.map(function (d) {
-      const x = d.data();
-      return { id: d.id, date: String(x.date || ""), title: x.title || {}, text: x.text || {}, image: x.image || "", video: x.video || "" };
-    }).filter(function (n) { return /^\d{4}-\d{2}-\d{2}$/.test(n.date); }));
-  } catch (e) { console.error(e); api.set([]); }
+    onSnapshot(query(collection(db, "news"), where("status", "==", "published")), function (snap) {
+      api.set(snap.docs.map(function (d) {
+        const x = d.data();
+        return { id: d.id, date: String(x.date || ""), ts: x.createdAt?.seconds || 0, title: x.title || {}, text: x.text || {}, image: x.image || "", video: x.video || "" };
+      }).filter(function (n) { return /^\d{4}-\d{2}-\d{2}$/.test(n.date); }));
+    }, fail);
+  } catch (e) { fail(e); }
+  function fail(e) {
+    console.error(e); api.set([]);
+    const el = document.querySelector("#nwFeat .nw-empty");
+    if (el) el.textContent = "News could not be loaded (" + (e.code || e.message) + ")";
+  }
 })();
 </script>
 </body>
