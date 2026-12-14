@@ -3118,7 +3118,8 @@
         </script>
         <script type="module">
           import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-          import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+          import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+          import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
           import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 
           const form = document.getElementById("loginForm");
@@ -3165,12 +3166,22 @@
             const p = passEl.value;
             if (!u || !p) return say("lg_err", "err");
             if (!configured) return say("lg_cfg", "err");
-            if (u !== ADMIN_USERNAME) return say("lg_bad", "err"); /* same message as a wrong password */
+            const name = u.toLowerCase(), isAdmin = name === ADMIN_USERNAME.toLowerCase();
             submitBtn.disabled = true;
             say("lg_wait", "ok");
             try {
               await setPersistence(auth, browserSessionPersistence); /* login ends when the tab closes */
-              await signInWithEmailAndPassword(auth, ADMIN_EMAIL, p);
+              const cred = await signInWithEmailAndPassword(auth, isAdmin ? ADMIN_EMAIL : name + "@emaled.app", p);
+              if (!isAdmin) {
+                const x = (await getDoc(doc(getFirestore(auth.app, "default"), "users", cred.user.uid))).data();
+                if (!x || x.status !== "Active" || x.role !== "Moderator") {
+                  await signOut(auth);
+                  say("lg_bad", "err");
+                  if (x && x.status === "Active") { st.removeAttribute("data-i18n"); st.textContent = "The customer area is not available yet."; }
+                  submitBtn.disabled = false;
+                  return;
+                }
+              }
               passEl.value = "";
               location.replace("admin-dashboard.html");
             } catch (err) {
