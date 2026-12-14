@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EMALED® Admin Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;600&display=swap">
+<style>:root{--bg:#f5f7fa;--surface:#fff;--surface2:#eaeff6;--ink:#0c1d36;--muted:#52617a;--line:#d8dfea;--accent:#2b6cb0;--btn:#0b2547;--btn-ink:#fff;--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b;--okbg:rgba(31,138,91,.12);--warnbg:rgba(183,121,31,.14);--badbg:rgba(192,57,43,.12);--infobg:rgba(43,108,176,.12);--display:"Sora",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;--radius:14px;--shadow:0 1px 2px rgba(7,26,51,.05),0 14px 34px rgba(7,26,51,.08)}
+:root[data-theme=dark]{--bg:#07111f;--surface:#0d1b2f;--surface2:#122440;--ink:#e8eef7;--muted:#9db0c8;--line:#1d3252;--accent:#7db3e8;--btn:#7db3e8;--btn-ink:#06162b;--ok:#4cc38a;--warn:#e2b04a;--bad:#ef7b6e;--okbg:rgba(76,195,138,.14);--warnbg:rgba(226,176,74,.14);--badbg:rgba(239,123,110,.14);--infobg:rgba(125,179,232,.14);--shadow:0 14px 34px rgba(0,0,0,.38);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.04em;padding:4px 10px 2px}
+.role{margin:0 10px 14px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:500}
+.nav button:hover{background:var(--surface2);color:var(--ink)}
+.nav button[aria-current=true]{background:var(--infobg);color:var(--accent);font-weight:600}
+.nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav .count{margin-left:auto;font-size:12px;background:var(--surface2);border-radius:99px;padding:0 8px}
+.nav svg,.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--btn-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.side-foot small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+main{padding:28px clamp(16px,3vw,40px) 60px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:26px}.top p{margin:2px 0 0;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--btn);color:var(--btn-ink);border-color:transparent}.btn.pri:hover{opacity:.9}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.bad{color:var(--bad)}
+.icon-btn{width:38px;padding:0;justify-content:center;height:38px}
+.menu-btn{display:none}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card h2{font-size:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi small{color:var(--muted);font-size:13px}
+.kpi b{display:block;font:600 30px/1.2 var(--display);margin:4px 0 2px}
+.kpi span{font-size:13px;color:var(--muted)}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.cols{grid-template-columns:2fr 1fr}
+.view{display:none}.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.tw{overflow-x:auto;margin:0 -8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .sub{display:block;color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-info{background:var(--infobg);color:var(--accent)}.p-mute{background:var(--surface2);color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar input,.bar select,.form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.bar input[type=search]{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .grow{flex:1;min-width:0}.list small{color:var(--muted);display:block}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--accent)}
+.cards3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.form{display:grid;gap:12px}.form label{font-weight:600;font-size:13px;display:grid;gap:5px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+.meter{height:8px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.chart{width:100%;height:200px;display:block}.chart text{fill:var(--muted);font-size:11px;font-family:var(--body)}.chart .b{fill:var(--accent)}.chart .g{stroke:var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:var(--shadow);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+body:not(.authed) .app{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;color:var(--muted);font-weight:600;padding:20px;text-align:center}
+body.authed .gate{display:none}
+details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
+details .form{margin-top:8px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:40;width:260px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.menu-btn{display:inline-flex}.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">Checking access…</div>
+<div class="app">
+<aside class="side" aria-label="Sidebar">
+ <div class="brand">EMALED®</div><div class="role">Admin</div>
+ <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="users" data-t="Accounts" data-s="Create moderators and customers, deactivate or revoke access"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 5"/></svg>Accounts</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button><button data-v="orders" data-t="Orders" data-s="All customer orders"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Orders</button><button data-v="products" data-t="Products" data-s="Publish or unpublish products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Products</button><button data-v="documents" data-t="Documents" data-s="Publish or unpublish downloads for customers"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>Documents</button><button data-v="audit" data-t="Audit log" data-s="Recent administrative activity"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Audit log</button></nav>
+ <div class="side-foot"><div class="avatar" id="sbAv">EA</div><div style="min-width:0"><b id="sbName">emaled_admin</b><small>Administrator</small></div><button class="btn sm" id="logout" style="margin-left:auto">Log out</button></div>
+</aside>
+<main>
+ <div class="top">
+  <div style="display:flex;gap:10px;align-items:center"><button class="btn icon-btn menu-btn" id="menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="title"></h1><p id="sub"></p></div></div>
+  <div class="tools"><button class="btn icon-btn" id="theme" aria-label="Toggle theme"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+ </div>
+ 
+<section class="view" id="overview">
+ <div class="grid kpis">
+  <div class="card kpi"><small>Revenue (Nov)</small><b>€184k</b><span class="up">▲ 12% vs Oct</span></div>
+  <div class="card kpi"><small>Open orders</small><b id="k1">0</b><span>awaiting action</span></div>
+  <div class="card kpi"><small>Active accounts</small><b id="k2">0</b><span id="k2s"></span></div>
+  <div class="card kpi"><small>Low stock items</small><b id="k3">0</b><span class="down">reorder needed</span></div>
+ </div>
+ <div class="grid cols">
+  <div class="card"><h2>Orders per month</h2><svg class="chart" id="ch" role="img" aria-label="Orders per month bar chart"></svg></div>
+  <div class="card"><h2>System status</h2><ul class="list"><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Website<small>Operational</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Order system<small>Operational</small></div></li><li><span class="dot" style="background:var(--warn)"></span><div class="grow">Email delivery<small>Delayed (~4 min)</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Backups<small>Last run 03:00</small></div></li></ul></div>
+ </div>
+</section>
+
+<section class="view" id="users"><div class="card"><div class="bar"><input type="search" id="uq" placeholder="Search name or email" aria-label="Search accounts"><select id="us" aria-label="Filter status"><option>All</option><option>Active</option><option>Deactivated</option><option>Revoked</option></select><button class="btn pri" id="aNew">New account</button></div>
+ <form class="form" id="af" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 style="font-size:16px">New account</h2>
+  <label>Full name<input id="aN" required></label><label>Email<input id="aE" type="email" required></label><label>Username<input id="aU" autocomplete="off" required placeholder="e.g. a.weber"></label><label>Password<input id="aP" type="password" autocomplete="new-password" minlength="8" required></label><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aShow" style="min-width:auto"> Show password</label><label>Role<select id="aR"></select></label>
+  <div style="display:flex;gap:8px"><button class="btn pri" type="submit">Create account</button><button class="btn" type="button" id="aX">Cancel</button></div></form>
+ <div class="tw"><table id="ut"></table></div><p class="note">Admins can create moderators and customers, change roles, deactivate (temporary) or revoke access (permanent until restored). Admin accounts cannot be changed here.</p></div></section>
+<section class="view" id="news"><div class="card">
+ <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
+ <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
+  <label>Title (English)<input id="nT" required maxlength="200"></label>
+  <label>Text (English)<textarea id="nB" rows="5" maxlength="5000"></textarea></label>
+  <details id="nTr"><summary>Translations (optional)</summary><div class="form"><label>Title (Spanish)<input id="nT_es" maxlength="200"></label><label>Text (Spanish)<textarea id="nB_es" rows="3" maxlength="5000"></textarea></label><label>Title (Portuguese)<input id="nT_pt" maxlength="200"></label><label>Text (Portuguese)<textarea id="nB_pt" rows="3" maxlength="5000"></textarea></label><label>Title (German)<input id="nT_de" maxlength="200"></label><label>Text (German)<textarea id="nB_de" rows="3" maxlength="5000"></textarea></label></div></details>
+  <label>Date<input id="nD" type="date" required></label>
+  <label>Image (optional, resized automatically)<input id="nI" type="file" accept="image/*"></label><div id="nP"></div>
+  <label>Video file (optional, e.g. sampnews.mp4)<input id="nV" placeholder="sampnews.mp4" maxlength="120"></label>
+  <label>Status<select id="nS"><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
+  <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="nSave">Save</button><button class="btn" type="button" id="nX">Cancel</button></div></form>
+ <div class="tw"><table id="nt"></table></div>
+ <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; a video is only shown there.</p></div></section>
+
+<section class="view" id="orders"><div class="card"><div class="bar"><input type="search" id="oq" placeholder="Search orders or customers" aria-label="Search orders"></div><div class="tw"><table id="ot"></table></div></div></section>
+<section class="view" id="products"><div class="card"><div class="bar"><input type="search" id="productsq" placeholder="Search products" aria-label="Search products"><select id="productsf" aria-label="Filter status"><option>All</option><option>Published</option><option>Unpublished</option></select><span id="productsc" style="color:var(--muted);font-size:13px"></span></div><div class="tw"><table id="productst"></table></div><p class="note">Published items are visible to customers. Unpublished items are hidden but kept.</p></div></section><section class="view" id="documents"><div class="card"><div class="bar"><input type="search" id="documentsq" placeholder="Search documents" aria-label="Search documents"><select id="documentsf" aria-label="Filter status"><option>All</option><option>Published</option><option>Unpublished</option></select><span id="documentsc" style="color:var(--muted);font-size:13px"></span></div><div class="tw"><table id="documentst"></table></div><p class="note">Published items are visible to customers. Unpublished items are hidden but kept.</p></div></section>
+<section class="view" id="audit"><div class="card"><ul class="list" id="al"></ul></div></section>
+
+ <p class="note">News is live (Firebase). Accounts, orders, products, documents and the audit log are still sample data.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
+const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
+const fbApp=configured?initializeApp(firebaseConfig):null,auth=configured?getAuth(fbApp):null,db=configured?getFirestore(fbApp):null;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function pill(txt,k){return `<span class="pill p-${k}">${esc(txt)}</span>`}
+function show(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===id));const b=$(`.nav button[data-v="${id}"]`);if(b){$('#title').textContent=b.dataset.t||b.textContent.trim();$('#sub').textContent=b.dataset.s||''}$('.side').classList.remove('open');try{sessionStorage.setItem('v',id)}catch(e){}}
+function initShell(first){
+  $$('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+  $('#menu').onclick=()=>$('.side').classList.toggle('open');
+  const root=document.documentElement;let th='dark';try{th=localStorage.getItem('th')||'dark'}catch(e){}
+  root.dataset.theme=th;
+  $('#theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('th',th)}catch(e){}};
+  let v=first;try{v=sessionStorage.getItem('v')||first}catch(e){} if(!$('#'+v))v=first;show(v);
+}
+function bars(svg,data,labels){const W=600,H=200,p=26,max=Math.max(...data)*1.15,bw=(W-p*2)/data.length;let h='';
+ for(let i=0;i<=3;i++){const y=H-p-(H-p*2)*i/3;h+=`<line class="g" x1="${p}" x2="${W-p}" y1="${y}" y2="${y}"/><text x="${p-6}" y="${y+4}" text-anchor="end">${Math.round(max*i/3)}</text>`}
+ data.forEach((d,i)=>{const bh=(H-p*2)*d/max,x=p+i*bw+bw*.2;h+=`<rect class="b" rx="4" x="${x}" y="${H-p-bh}" width="${bw*.6}" height="${bh}"><title>${labels[i]}: ${d}</title></rect><text x="${x+bw*.3}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h}
+/* ---- news management (Firebase Firestore) ---- */
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>800000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>800000?rej(new Error('big')):res(d)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
+function initNews(me){
+ const col=collection(db,'news'),langs=['es','pt','de'],sk={published:'ok',hidden:'mute'};
+ let posts=[],ed=null,img='';
+ const form=$('#nf'),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const okImg=u=>/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||'');
+ function pv(){$('#nP').innerHTML=okImg(img)?`<img src="${img}" alt="Selected image" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px"><button type="button" class="btn sm bad" id="nRm">Remove image</button>`:'';const r=$('#nRm');if(r)r.onclick=()=>{img='';$('#nI').value='';pv()}}
+ function open(p){ed=p?p.id:null;img=p?(p.image||''):'';$('#nI').value='';pv();form.hidden=false;
+  $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nD').value=p?p.date:today();$('#nV').value=p?(p.video||''):'';$('#nS').value=p?p.status:'published';
+  langs.forEach(l=>{$('#nT_'+l).value=p?(p.title[l]||''):'';$('#nB_'+l).value=p?(p.text[l]||''):''});
+  $('#nTr').open=!!p&&langs.some(l=>p.title[l]||p.text[l]);$('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
+ function close(){form.hidden=true;ed=null}
+ function r(){const q=$('#nq').value.toLowerCase();
+  const l=posts.filter(p=>(Object.values(p.title).join(' ')+' '+Object.values(p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>a.date<b.date?1:-1);
+  $('#nt').innerHTML='<thead><tr><th>Title</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(p=>{const t=p.title.en||'',b=p.text.en||'';return `<tr><td style="display:flex;gap:10px;align-items:center">${okImg(p.image)?`<img src="${p.image}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<div><b>${esc(t)}</b><span class="sub">${esc(b.slice(0,70))}${b.length>70?'…':''}</span></div></td><td>${esc(p.author||'')}</td><td>${esc(p.date)}</td><td>${pill(p.status==='published'?'Published':'Hidden',sk[p.status])}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="t" data-id="${esc(p.id)}">${p.status==='published'?'Hide':'Show'}</button> <button class="btn sm" data-act="e" data-id="${esc(p.id)}">Edit</button> <button class="btn sm bad" data-act="d" data-id="${esc(p.id)}">Delete</button></td></tr>`}).join(''):'<tr><td class="empty" colspan=5>No posts yet. Click “New post”.</td></tr>')+'</tbody>'}
+ $('#nt').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=posts.find(x=>x.id===b.dataset.id);if(!p)return;
+  try{
+   if(b.dataset.act==='e')return open(p);
+   if(b.dataset.act==='t'){const n=p.status==='published'?'hidden':'published';await updateDoc(doc(db,'news',p.id),{status:n,updatedAt:serverTimestamp()});toast(n==='published'?'Post is now visible':'Post hidden from the website')}
+   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));toast('Post deleted')}
+  }catch(err){console.error(err);toast('Action failed. Check your connection and Firestore rules.')}};
+ $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(!f.type.startsWith('image/')||f.size>15*1024*1024){toast('Please choose an image under 15 MB');e.target.value='';return}
+  try{img=await shrink(f);pv()}catch(err){toast('Could not use that image. Try a smaller one.');e.target.value=''}};
+ $('#nNew').onclick=()=>open(null);$('#nX').onclick=close;$('#nq').oninput=r;
+ form.onsubmit=async e=>{e.preventDefault();const en=$('#nT').value.trim();if(!en)return;
+  const v=$('#nV').value.trim();if(v&&!/^[\w][\w.\/-]*\.(mp4|webm)$/i.test(v)){toast('Video must be a file name like sampnews.mp4');return}
+  const title={en},text={},eb=$('#nB').value.trim();if(eb)text.en=eb;
+  langs.forEach(l=>{const t=$('#nT_'+l).value.trim(),x=$('#nB_'+l).value.trim();if(t)title[l]=t;if(x)text[l]=x});
+  const data={title,text,date:$('#nD').value||today(),status:$('#nS').value,image:okImg(img)?img:'',video:v,author:me,updatedAt:serverTimestamp()};
+  const sv=$('#nSave');sv.disabled=true;
+  try{if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,createdAt:serverTimestamp()});
+   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');close()}
+  catch(err){console.error(err);toast('Save failed. Check your connection and Firestore rules.')}
+  sv.disabled=false};
+ onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||''}});r()},
+  err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
+ r()}
+/* ---- shared: account management ---- */
+function initAccounts(c){
+ let users=c.users;const sk={Active:'ok',Deactivated:'warn',Revoked:'bad'};
+ const add=$('#af');
+ function r(){const q=$('#uq').value.toLowerCase(),f=$('#us').value;
+  const l=users.map((u,i)=>({...u,i})).filter(u=>(f==='All'||u.s===f)&&(u.n+u.u+u.e).toLowerCase().includes(q)&&(!c.only||u.r===c.only));
+  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>{const m=c.canManage(u);
+   const role=m&&c.roles.length>1?`<select class="rs" data-i="${u.i}" aria-label="Role for ${esc(u.n)}">${c.roles.map(x=>`<option${x===u.r?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.r);
+   const rp=`<button class="btn sm" data-pw="${u.i}">Reset password</button> `;const acts=!m?'<small style="color:var(--muted)">No access</small>':rp+(u.s==='Active'?`<button class="btn sm" data-s="Deactivated" data-i="${u.i}">Deactivate</button> <button class="btn sm bad" data-s="Revoked" data-i="${u.i}">Revoke access</button>`:`<button class="btn sm" data-s="Active" data-i="${u.i}">${u.s==='Revoked'?'Restore access':'Reactivate'}</button>`);
+   return `<tr><td><b>${esc(u.n)}</b><span class="sub">@${esc(u.u)} · ${esc(u.e)}</span></td><td>${role}</td><td>${pill(u.s,sk[u.s])}</td><td style="text-align:right;white-space:nowrap">${acts}</td></tr>`}).join(''):'<tr><td class="empty" colspan=4>No accounts found.</td></tr>')+'</tbody>';
+  $$('#ut .rs').forEach(s=>s.onchange=()=>{users[s.dataset.i].r=s.value;toast('Role changed to '+s.value);c.onChange&&c.onChange()});
+  $$('#ut [data-pw]').forEach(x=>x.onclick=()=>{const u=users[x.dataset.pw],p=prompt('New password for @'+u.u+' (min. 8 characters):');if(p===null)return;if(p.length<8){toast('Password too short');return}toast('Password reset for @'+u.u)});
+  $$('#ut [data-s]').forEach(b=>b.onclick=()=>{const u=users[b.dataset.i],s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for '+u.n+'?'))return;u.s=s;toast(u.n+': '+s.toLowerCase());r();c.onChange&&c.onChange()})}
+ $('#aShow').onchange=e=>$('#aP').type=e.target.checked?'text':'password';
+ $('#aNew').onclick=()=>{add.hidden=false;$('#aN').focus()};$('#aX').onclick=()=>add.hidden=true;
+ $('#aR').innerHTML=c.createRoles.map(x=>`<option>${x}</option>`).join('');
+ add.onsubmit=e=>{e.preventDefault();const n=$('#aN').value.trim(),m=$('#aE').value.trim(),un=$('#aU').value.trim().toLowerCase(),pw=$('#aP').value;if(!n||!m||!un)return;
+  if(!/^[a-z0-9._-]{3,}$/.test(un)){toast('Username: 3+ letters, numbers . _ -');return}
+  if(pw.length<8){toast('Password must be at least 8 characters');return}
+  if(users.some(u=>u.u===un)){toast('That username is taken');return}
+  if(users.some(u=>u.e.toLowerCase()===m.toLowerCase())){toast('That email already has an account');return}
+  users.unshift({n,e:m,u:un,r:$('#aR').value,s:'Active'});add.reset();add.hidden=true;toast($('#aR').value+' account created');r();c.onChange&&c.onChange()};
+ $('#uq').oninput=r;$('#us').onchange=r;r();return users}
+/* ---- shared: publish / unpublish lists (products, documents) ---- */
+function initPub(id,items,cols,what){
+ const sk={Published:'ok',Unpublished:'mute'};
+ function r(){const q=$('#'+id+'q').value.toLowerCase(),f=$('#'+id+'f').value;
+  const l=items.map((x,i)=>({...x,i})).filter(x=>(f==='All'||x.s===f)&&cols.map(c=>x[c[1]]).join(' ').toLowerCase().includes(q));
+  $('#'+id+'t').innerHTML='<thead><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'<th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(x=>`<tr>${cols.map((c,j)=>`<td>${j?esc(x[c[1]]):'<b>'+esc(x[c[1]])+'</b>'}</td>`).join('')}<td>${pill(x.s,sk[x.s])}</td><td style="text-align:right"><button class="btn sm ${x.s==='Published'?'':'pri'}" data-i="${x.i}">${x.s==='Published'?'Unpublish':'Publish'}</button></td></tr>`).join(''):`<tr><td class="empty" colspan=${cols.length+2}>Nothing found.</td></tr>`)+'</tbody>';
+  $$('#'+id+'t [data-i]').forEach(b=>b.onclick=()=>{const x=items[b.dataset.i];x.s=x.s==='Published'?'Unpublished':'Published';toast(x.n+(x.s==='Published'?' is now visible to customers':' is hidden from customers'));r();$('#'+id+'c').textContent=items.filter(i=>i.s==='Published').length+' of '+items.length+' published'})}
+ $('#'+id+'q').oninput=r;$('#'+id+'f').onchange=r;r();$('#'+id+'c').textContent=items.filter(i=>i.s==='Published').length+' of '+items.length+' published'}
+
+function boot(){
+let orders=[{id:'EM-24118',c:'St. Elisabeth Klinikum',t:'€18,400',st:'Shipping'},{id:'EM-24101',c:'Praxis Keller',t:'€2,640',st:'Pending'},{id:'EM-24093',c:'St. Elisabeth Klinikum',t:'€9,720',st:'In production'},{id:'EM-24077',c:'Hospital San Pedro',t:'€31,200',st:'Pending'},{id:'EM-23977',c:'St. Elisabeth Klinikum',t:'€6,150',st:'Delivered'},{id:'EM-23944',c:'Clinica Bianchi',t:'€4,900',st:'Cancelled'}];
+const prods=[{n:'Operating Light OL-700',sku:'OL-700',cat:'Operating',stock:12,p:'€9,200'},{n:'Operating Light OL-500',sku:'OL-500',cat:'Operating',stock:4,p:'€7,300'},{n:'Examination Light EL-300',sku:'EL-300',cat:'Examination',stock:38,p:'€1,620'},{n:'Examination Light EL-150',sku:'EL-150',cat:'Examination',stock:3,p:'€980'},{n:'Ceiling System CS-2',sku:'CS-2',cat:'Ceiling',stock:9,p:'€6,150'}];
+const audit=[['Sofia Reyes','approved news post “New certification”','Today 11:02'],['Admin Team','changed role of Tim Hartmann to Moderator','Today 09:40'],['Admin Team','revoked access for l.bianchi@clinic.example','Yesterday 17:15'],['System','nightly backup completed','Yesterday 03:00'],['Admin Team','updated price of OL-500','06 Dec 14:22']];
+const sk={Shipping:'info',Pending:'warn','In production':'info',Delivered:'ok',Cancelled:'bad'};
+let U;
+function kp(){$('#k1').textContent=orders.filter(o=>o.st==='Pending'||o.st==='In production').length;const a=U.filter(u=>u.s==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=U.length-a+' inactive or revoked';$('#k3').textContent=prods.filter(p=>p.stock<5).length}
+function rO(){const q=$('#oq').value.toLowerCase();const l=orders.map((o,i)=>({...o,i})).filter(o=>(o.id+o.c).toLowerCase().includes(q));
+ $('#ot').innerHTML='<thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>'+l.map(o=>`<tr><td><b>${o.id}</b></td><td>${esc(o.c)}</td><td>${o.t}</td><td><select class="os" data-i="${o.i}" aria-label="Status of ${o.id}">${Object.keys(sk).map(x=>`<option${x===o.st?' selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';
+ $$('.os').forEach(s=>s.onchange=()=>{orders[s.dataset.i].st=s.value;toast('Order status updated');kp()})}
+initShell('overview');
+U=initAccounts({users:[{n:'Anna Weber',u:'a.weber',e:'a.weber@klinikum.example',r:'Customer',s:'Active'},{n:'Jonas Keller',u:'j.keller',e:'j.keller@praxis.example',r:'Customer',s:'Active'},{n:'Maria Santos',u:'m.santos',e:'m.santos@hospital.example',r:'Customer',s:'Active'},{n:'Luca Bianchi',u:'l.bianchi',e:'l.bianchi@clinic.example',r:'Customer',s:'Revoked'},{n:'Old Account',u:'old.account',e:'old@praxis.example',r:'Customer',s:'Deactivated'},{n:'Sofia Reyes',u:'sofia',e:'sofia@emaled.example',r:'Moderator',s:'Active'},{n:'Tim Hartmann',u:'tim',e:'tim@emaled.example',r:'Moderator',s:'Active'},{n:'Admin Team',u:'admin',e:'admin@emaled.example',r:'Admin',s:'Active'}],roles:['Customer','Moderator'],createRoles:['Moderator','Customer'],canManage:u=>u.r!=='Admin',onChange:()=>kp()});
+initNews(ADMIN_USERNAME);kp();
+bars($('#ch'),[41,48,39,55,62,58,71,66,74,80,77,92],['J','F','M','A','M','J','J','A','S','O','N','D']);
+$('#oq').oninput=rO;rO();
+initPub('products',[{n:'Operating Light OL-700',sku:'OL-700',cat:'Operating',p:'€9,200',s:'Published'},{n:'Operating Light OL-500',sku:'OL-500',cat:'Operating',p:'€7,300',s:'Published'},{n:'Examination Light EL-300',sku:'EL-300',cat:'Examination',p:'€1,620',s:'Published'},{n:'Examination Light EL-150',sku:'EL-150',cat:'Examination',p:'€980',s:'Published'},{n:'Ceiling System CS-2',sku:'CS-2',cat:'Ceiling',p:'€6,150',s:'Published'},{n:'Ceiling System CS-3',sku:'CS-3',cat:'Ceiling',p:'€7,400',s:'Unpublished'}],[['Product','n'],['SKU','sku'],['Category','cat'],['Price','p']]);initPub('documents',[{n:'OL-700 User manual (EN)',ty:'Manual',sz:'PDF · 4.2 MB',s:'Published'},{n:'EL-300 User manual (EN)',ty:'Manual',sz:'PDF · 3.1 MB',s:'Published'},{n:'CE conformity OL-700',ty:'Certificate',sz:'PDF · 0.4 MB',s:'Published'},{n:'ISO 13485 certificate',ty:'Certificate',sz:'PDF · 0.3 MB',s:'Published'},{n:'CS-3 Product brochure',ty:'Brochure',sz:'PDF · 2.8 MB',s:'Unpublished'},{n:'OL-500 User manual (EN)',ty:'Manual',sz:'PDF · 3.9 MB',s:'Unpublished'}],[['Document','n'],['Type','ty'],['File','sz']]);
+$('#al').innerHTML=audit.map(a=>`<li><span class="dot"></span><div class="grow"><b>${a[0]}</b> ${a[1]}<small>${a[2]}</small></div></li>`).join('');
+}
+/* ---- access gate: only the Firebase admin account gets in ---- */
+const gate=$('#gate');let booted=false;
+$('#logout').onclick=async()=>{try{await signOut(auth)}catch(e){}location.replace('login.html')};
+if(!configured){gate.textContent='Firebase is not configured yet. Fill in firebase-config.js (see SETUP.md).'}
+else onAuthStateChanged(auth,u=>{
+ if(!u||u.email!==ADMIN_EMAIL){if(u)signOut(auth);location.replace('login.html');return}
+ document.body.classList.add('authed');
+ if(!booted){booted=true;boot()}
+});
+</script>
+</body></html>
