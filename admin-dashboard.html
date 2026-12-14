@@ -109,9 +109,9 @@ details .form{margin-top:8px}
 
 <section class="view" id="users"><div class="card"><div class="bar"><input type="search" id="uq" placeholder="Search name or email" aria-label="Search accounts"><select id="us" aria-label="Filter status"><option>All</option><option>Active</option><option>Deactivated</option><option>Revoked</option></select><button class="btn pri" id="aNew">New account</button></div>
  <form class="form" id="af" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 style="font-size:16px">New account</h2>
-  <label>Full name<input id="aN" required></label><label>Email<input id="aE" type="email" required></label><label>Username<input id="aU" autocomplete="off" required placeholder="e.g. a.weber"></label><label>Password<input id="aP" type="password" autocomplete="new-password" minlength="8" required></label><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aShow" style="min-width:auto"> Show password</label><label>Role<select id="aR"></select></label>
-  <div style="display:flex;gap:8px"><button class="btn pri" type="submit">Create account</button><button class="btn" type="button" id="aX">Cancel</button></div></form>
- <div class="tw"><table id="ut"></table></div><p class="note">Admins can create moderators and customers, change roles, deactivate (temporary) or revoke access (permanent until restored). Admin accounts cannot be changed here.</p></div></section>
+  <label>Full name<input id="aN" required></label><label>Email<input id="aE" type="email" required></label><label>Username (used to log in)<input id="aU" autocomplete="off" required maxlength="30" placeholder="e.g. a.weber"></label><label>Password<input id="aP" type="password" autocomplete="new-password" minlength="8" required></label><label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aShow" style="min-width:auto"> Show password</label><label>Role<select id="aR"></select></label>
+  <div style="display:flex;gap:8px"><button class="btn pri" type="submit">Create account</button><button class="btn" type="button" id="aX">Cancel</button></div><p id="aErr" role="alert" style="color:var(--bad);margin:0;font-weight:600"></p></form>
+ <div class="tw"><table id="ut"></table></div><p class="note">Moderators can log in and manage news. Deactivate (temporary) or revoke access to block them. Customer accounts are saved, but there is no customer area yet.</p></div></section>
 <section class="view" id="news"><div class="card">
  <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
  <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
@@ -132,14 +132,14 @@ details .form{margin-top:8px}
 
 <section class="view" id="audit"><div class="card"><ul class="list" id="al"></ul></div></section>
 
- <p class="note">News and the audit log are live (Firebase). Accounts are still sample data.</p>
+ <p class="note">News, accounts and the audit log are live (Firebase). System status is sample data.</p>
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, setPersistence, inMemoryPersistence, deleteUser } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -157,8 +157,9 @@ function initShell(first){
   $('#theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('th',th)}catch(e){}};
   let v=first;try{v=sessionStorage.getItem('v')||first}catch(e){} if(!$('#'+v))v=first;show(v);
 }
+let me=ADMIN_USERNAME;
 /* ---- audit log (Firestore, newest 100) ---- */
-function log(action){return addDoc(collection(db,'audit'),{action:action.slice(0,300),by:ADMIN_USERNAME,at:serverTimestamp()}).catch(e=>{console.error(e);toast('Audit log not saved: '+(e.code||e.message))})}
+function log(action){return addDoc(collection(db,'audit'),{action:action.slice(0,300),by:me,at:serverTimestamp()}).catch(e=>{console.error(e);toast('Audit log not saved: '+(e.code||e.message))})}
 function initAudit(){const empty=t=>`<li class="empty">${esc(t)}</li>`;$('#al').innerHTML=empty('Loading…');
  onSnapshot(query(collection(db,'audit'),orderBy('at','desc'),limit(100)),s=>{$('#al').innerHTML=s.empty?empty('No activity yet.'):s.docs.map(d=>{const x=d.data(),t=x.at?x.at.toDate().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Just now';return `<li><span class="dot"></span><div class="grow"><b>${esc(x.by)}</b> ${esc(x.action)}<small>${esc(t)}</small></div></li>`}).join('')},
   e=>{console.error(e);$('#al').innerHTML=empty('Could not load the audit log ('+e.code+'). Publish the latest Firestore rules.')})}
@@ -214,46 +215,51 @@ function initNews(me){
  onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});r()},
   err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
  r()}
-/* ---- shared: account management ---- */
-function initAccounts(c){
- let users=c.users;const sk={Active:'ok',Deactivated:'warn',Revoked:'bad'};
- const add=$('#af');
+/* ---- accounts (Firebase Auth + Firestore "users") ---- */
+function initAccounts(){
+ let users=[];const sk={Active:'ok',Deactivated:'warn',Revoked:'bad'},add=$('#af'),roles=['Moderator','Customer'];
+ const maker=getAuth(initializeApp(firebaseConfig,'maker')); /* second session, so the admin stays logged in */
+ const fail=e=>{console.error(e);toast('Action failed: '+(e.code||e.message))};
  function r(){const q=$('#uq').value.toLowerCase(),f=$('#us').value;
-  const l=users.map((u,i)=>({...u,i})).filter(u=>(f==='All'||u.s===f)&&(u.n+u.u+u.e).toLowerCase().includes(q)&&(!c.only||u.r===c.only));
-  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>{const m=c.canManage(u);
-   const role=m&&c.roles.length>1?`<select class="rs" data-i="${u.i}" aria-label="Role for ${esc(u.n)}">${c.roles.map(x=>`<option${x===u.r?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.r);
-   const rp=`<button class="btn sm" data-pw="${u.i}">Reset password</button> `;const acts=!m?'<small style="color:var(--muted)">No access</small>':rp+(u.s==='Active'?`<button class="btn sm" data-s="Deactivated" data-i="${u.i}">Deactivate</button> <button class="btn sm bad" data-s="Revoked" data-i="${u.i}">Revoke access</button>`:`<button class="btn sm" data-s="Active" data-i="${u.i}">${u.s==='Revoked'?'Restore access':'Reactivate'}</button>`);
-   return `<tr><td><b>${esc(u.n)}</b><span class="sub">@${esc(u.u)} · ${esc(u.e)}</span></td><td>${role}</td><td>${pill(u.s,sk[u.s])}</td><td style="text-align:right;white-space:nowrap">${acts}</td></tr>`}).join(''):'<tr><td class="empty" colspan=4>No accounts found.</td></tr>')+'</tbody>';
-  $$('#ut .rs').forEach(s=>s.onchange=()=>{users[s.dataset.i].r=s.value;toast('Role changed to '+s.value);log('changed role of '+users[s.dataset.i].n+' to '+s.value+' (sample account)');c.onChange&&c.onChange()});
-  $$('#ut [data-pw]').forEach(x=>x.onclick=()=>{const u=users[x.dataset.pw],p=prompt('New password for @'+u.u+' (min. 8 characters):');if(p===null)return;if(p.length<8){toast('Password too short');return}toast('Password reset for @'+u.u);log('reset password for @'+u.u+' (sample account)')});
-  $$('#ut [data-s]').forEach(b=>b.onclick=()=>{const u=users[b.dataset.i],s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for '+u.n+'?'))return;u.s=s;toast(u.n+': '+s.toLowerCase());log('set '+u.n+' to '+s.toLowerCase()+' (sample account)');r();c.onChange&&c.onChange()})}
+  const l=users.filter(u=>(f==='All'||u.status===f)&&(u.name+' '+u.username+' '+u.email).toLowerCase().includes(q));
+  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">@${esc(u.username)} · ${esc(u.email)}</span></td><td><select class="rs" data-id="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${roles.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select></td><td>${pill(u.status,sk[u.status]||'mute')}</td><td style="text-align:right;white-space:nowrap">${u.status==='Active'?`<button class="btn sm" data-id="${esc(u.id)}" data-s="Deactivated">Deactivate</button> <button class="btn sm bad" data-id="${esc(u.id)}" data-s="Revoked">Revoke access</button>`:`<button class="btn sm" data-id="${esc(u.id)}" data-s="Active">${u.status==='Revoked'?'Restore access':'Reactivate'}</button>`}</td></tr>`).join(''):'<tr><td class="empty" colspan=4>No accounts yet. Click “New account”.</td></tr>')+'</tbody>'}
+ async function change(id,data,msg){const u=users.find(x=>x.id===id);try{await updateDoc(doc(db,'users',id),data);log(msg(u));toast('Account updated')}catch(e){fail(e);r()}}
+ $('#ut').onchange=e=>{const t=e.target;if(t.matches('.rs'))change(t.dataset.id,{role:t.value},u=>'changed role of @'+u.username+' to '+t.value)};
+ $('#ut').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;if(s==='Revoked'&&!confirm('Revoke all access for this account?'))return;change(b.dataset.id,{status:s},u=>'set @'+u.username+' to '+s.toLowerCase())};
  $('#aShow').onchange=e=>$('#aP').type=e.target.checked?'text':'password';
  $('#aNew').onclick=()=>{add.hidden=false;$('#aN').focus()};$('#aX').onclick=()=>add.hidden=true;
- $('#aR').innerHTML=c.createRoles.map(x=>`<option>${x}</option>`).join('');
- add.onsubmit=e=>{e.preventDefault();const n=$('#aN').value.trim(),m=$('#aE').value.trim(),un=$('#aU').value.trim().toLowerCase(),pw=$('#aP').value;if(!n||!m||!un)return;
-  if(!/^[a-z0-9._-]{3,}$/.test(un)){toast('Username: 3+ letters, numbers . _ -');return}
-  if(pw.length<8){toast('Password must be at least 8 characters');return}
-  if(users.some(u=>u.u===un)){toast('That username is taken');return}
-  if(users.some(u=>u.e.toLowerCase()===m.toLowerCase())){toast('That email already has an account');return}
-  users.unshift({n,e:m,u:un,r:$('#aR').value,s:'Active'});add.reset();add.hidden=true;toast($('#aR').value+' account created');log('created '+$('#aR').value+' account for '+n+' (sample account)');r();c.onChange&&c.onChange()};
- $('#uq').oninput=r;$('#us').onchange=r;r();return users}
-function boot(){
-let U;
-function kp(){const a=U.filter(u=>u.s==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=U.length-a+' inactive or revoked'}
-initShell('overview');
-U=initAccounts({users:[{n:'Anna Weber',u:'a.weber',e:'a.weber@klinikum.example',r:'Customer',s:'Active'},{n:'Jonas Keller',u:'j.keller',e:'j.keller@praxis.example',r:'Customer',s:'Active'},{n:'Maria Santos',u:'m.santos',e:'m.santos@hospital.example',r:'Customer',s:'Active'},{n:'Luca Bianchi',u:'l.bianchi',e:'l.bianchi@clinic.example',r:'Customer',s:'Revoked'},{n:'Old Account',u:'old.account',e:'old@praxis.example',r:'Customer',s:'Deactivated'},{n:'Sofia Reyes',u:'sofia',e:'sofia@emaled.example',r:'Moderator',s:'Active'},{n:'Tim Hartmann',u:'tim',e:'tim@emaled.example',r:'Moderator',s:'Active'},{n:'Admin Team',u:'admin',e:'admin@emaled.example',r:'Admin',s:'Active'}],roles:['Customer','Moderator'],createRoles:['Moderator','Customer'],canManage:u=>u.r!=='Admin',onChange:()=>kp()});
-initNews(ADMIN_USERNAME);kp();
-initAudit();
-const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
+ $('#aR').innerHTML=roles.map(x=>`<option>${x}</option>`).join('');
+ add.onsubmit=async e=>{e.preventDefault();const name=$('#aN').value.trim(),email=$('#aE').value.trim(),username=$('#aU').value.trim().toLowerCase(),pw=$('#aP').value,role=$('#aR').value,err=$('#aErr'),btn=add.querySelector('[type=submit]');err.textContent='';
+  if(!/^(?=.{3,30}$)[a-z0-9]+([._-][a-z0-9]+)*$/.test(username)||username===ADMIN_USERNAME){err.textContent='Username: 3 to 30 letters or numbers, with single . _ - between them.';return}
+  btn.disabled=true;let made;
+  try{await setPersistence(maker,inMemoryPersistence);
+   made=(await createUserWithEmailAndPassword(maker,username+'@emaled.app',pw)).user;
+   await setDoc(doc(db,'users',made.uid),{name,email,username,role,status:'Active',createdAt:serverTimestamp()});
+   log('created '+role+' account @'+username);toast(role+' account created');add.reset();$('#aP').type='password';add.hidden=true}
+  catch(x){console.error(x);if(made)await deleteUser(made).catch(console.warn);
+   err.textContent=x.code==='auth/email-already-in-use'?'That username is taken.':/operation-not-allowed|admin-restricted/.test(x.code)?'Turn on “Enable create (sign-up)” in Firebase Authentication settings.':'Could not create the account: '+(x.code||x.message)}
+  signOut(maker).catch(()=>{});btn.disabled=false};
+ $('#uq').oninput=r;$('#us').onchange=r;
+ onSnapshot(collection(db,'users'),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));r();const a=users.filter(u=>u.status==='Active').length;$('#k2').textContent=a;$('#k2s').textContent=users.length-a+' inactive or revoked'},fail);
+ r()}
+function boot(isAdmin){
+ if(!isAdmin){ /* moderators get Overview and News only */
+  $$('.nav button[data-v="users"],.nav button[data-v="audit"],#users,#audit').forEach(x=>x.remove());$('#k2').closest('.kpi').remove()}
+ $('#sbName').textContent=me;$('#sbAv').textContent=me.slice(0,2).toUpperCase();$('.side-foot small').textContent=isAdmin?'Administrator':'Moderator';
+ initShell('overview');initNews(me);
+ if(isAdmin){initAccounts();initAudit()}
+ const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
 }
-/* ---- access gate: only the Firebase admin account gets in ---- */
-const gate=$('#gate');let booted=false;
-$('#logout').onclick=async()=>{try{await Promise.race([log('logged out'),new Promise(r=>setTimeout(r,1500))]);await signOut(auth)}catch(e){}location.replace('login.html')};
+/* ---- access gate: the admin, or an active moderator ---- */
+const gate=$('#gate');let booted=false,stop=null;
+const enter=isAdmin=>{document.body.classList.add('authed');if(!booted){booted=true;boot(isAdmin)}};
+const leave=async()=>{stop&&stop();try{await signOut(auth)}catch(e){}location.replace('login.html')};
+$('#logout').onclick=async()=>{await Promise.race([log('logged out'),new Promise(r=>setTimeout(r,1500))]);leave()};
 if(!configured){gate.textContent='Firebase is not configured yet. Fill in firebase-config.js (see SETUP.md).'}
 else onAuthStateChanged(auth,u=>{
- if(!u||u.email!==ADMIN_EMAIL){if(u)signOut(auth);location.replace('login.html');return}
- document.body.classList.add('authed');
- if(!booted){booted=true;boot()}
+ if(!u){location.replace('login.html');return}
+ if(u.email===ADMIN_EMAIL){enter(true);return}
+ stop&&stop();stop=onSnapshot(doc(db,'users',u.uid),d=>{const x=d.data();if(!x||x.status!=='Active'||x.role!=='Moderator')return leave();me=x.username;enter(false)},leave);
 });
 </script>
 </body></html>
