@@ -7519,5 +7519,21 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 })();
 </script>
+<script id="nwWatch">
+(function(){
+  var el=document.getElementById("nwFeat"),errs=[];
+  if(!el)return;
+  el.innerHTML='<div class="nw-body"><p class="nw-empty">Loading news…</p></div>';
+  addEventListener("error",function(e){if(e.message)errs.push(e.message)});
+  addEventListener("unhandledrejection",function(e){errs.push(String(e.reason))});
+  function say(t){var p=el.querySelector(".nw-empty");if(p&&p.textContent==="Loading news…")p.textContent=t}
+  setTimeout(function(){
+    if(location.protocol==="file:")return say("News cannot load from a file opened on your computer. Open this page through a web server (http or https).");
+    fetch("firebase-config.js").then(function(r){
+      say(!r.ok?"News cannot load: firebase-config.js was not found next to news.html (error "+r.status+").":"News did not load. "+(errs[0]||"Firebase did not respond. Check your connection or ad blocker."));
+    }).catch(function(){say("News did not load. Check your connection.")});
+  },8000);
+})();
+</script>
 </body>
 </html>
