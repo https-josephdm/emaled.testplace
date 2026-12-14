@@ -43,7 +43,16 @@
         }
       }
     </style>
-  </head>
+  <style id="lgStatusStyle">
+#lgStatus.on{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;max-width:none;margin:14px 0 0;padding:12px 16px;border:1px solid;border-radius:12px;font-size:.9rem;font-weight:600;line-height:1.4;text-align:left}
+#lgStatus.on::before{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:13px;font-weight:700;line-height:1;color:#fff}
+#lgStatus.err{background:rgba(224,82,70,.12);border-color:rgba(224,82,70,.45)}
+#lgStatus.err::before{content:"!";background:#d0493c}
+#lgStatus.ok{background:rgba(125,179,232,.14);border-color:rgba(125,179,232,.45)}
+#lgStatus.ok::before{content:"i";background:#2b6cb0}
+@media(max-width:640px){#lgStatus.on{font-size:.72rem;gap:6px;padding:8px}#lgStatus.on::before{width:16px;height:16px;font-size:11px}}
+</style>
+</head>
   <body>
     <title>EMALED®</title>
     <link
