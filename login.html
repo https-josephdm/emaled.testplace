@@ -3053,13 +3053,25 @@
             .lgx .lgx-msg p{font-size:.78rem;line-height:1.5;margin-bottom:16px}
           }
         </style>
+        <style>
+          .lgx .pw-wrap{position:relative;display:block}
+          .lgx .lgx-pane .pw-wrap input{width:100%;padding-right:54px}
+          .lgx .pw-eye{position:absolute;top:0;right:0;height:100%;width:50px;display:grid;place-items:center;background:none;border:0;padding:0;margin:0;color:var(--muted);cursor:pointer;border-radius:0 14px 14px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+          .lgx .pw-eye:hover,.lgx .pw-eye.on{color:var(--accent)}
+          .lgx .pw-eye svg{width:22px;height:22px;pointer-events:none}
+          .lgx .pw-eye .eye-off{display:none}
+          .lgx .pw-eye.on .eye-open{display:none}
+          .lgx .pw-eye.on .eye-off{display:block}
+          .lgx .pw-eye:focus-visible{outline:2px solid #4d94e0;outline-offset:-4px}
+          @media (max-width:720px){.lgx .pw-eye{width:38px}.lgx .lgx-pane .pw-wrap input{padding-right:40px}.lgx .pw-eye svg{width:18px;height:18px}}
+        </style>
         <section class="lgx-stage full">
           <div class="lgx" id="dsCard">
             <div class="lgx-pane lgx-signin">
               <h1 data-i18n="nav_login"></h1>
               <form id="loginForm" novalidate>
-                <label for="lgUser"><span data-i18n="lg_user"></span><input id="lgUser" type="text" autocomplete="username" required /></label>
-                <label for="lgPass"><span data-i18n="lg_pass"></span><input id="lgPass" type="password" autocomplete="current-password" required /></label>
+                <label for="lgUser"><span data-i18n="lg_user"></span><input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required /></label>
+                <label for="lgPass"><span data-i18n="lg_pass"></span><span class="pw-wrap"><input id="lgPass" type="password" autocomplete="current-password" required /><button type="button" class="pw-eye" id="lgEye" aria-label="Show password"><svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4.2-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></label>
                 <button class="btn" type="submit" data-i18n="lg_btn"></button>
                 <p class="status" id="lgStatus" role="status"></p>
               </form>
@@ -3093,16 +3105,71 @@
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { clip.autoplay = false; clip.pause(); }
             document.getElementById("dsToReg").addEventListener("click", function () { card.classList.add("is-reg"); });
             document.getElementById("dsToLogin").addEventListener("click", function () { card.classList.remove("is-reg"); });
-            /* front end only: nothing is sent or stored until a server is connected */
-            document.getElementById("loginForm").addEventListener("submit", function (e) {
-              e.preventDefault();
-              var ok = document.getElementById("lgUser").value.trim() && document.getElementById("lgPass").value;
-              var st = document.getElementById("lgStatus"), key = ok ? "lg_msg" : "lg_err";
-              st.className = "status on " + (ok ? "ok" : "err");
-              st.setAttribute("data-i18n", key);
-              st.textContent = window.dsText(key);
-            });
-          })();
+                      })();
+        </script>
+        <script type="module">
+          import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+          import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+          import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
+
+          const form = document.getElementById("loginForm");
+          const st = document.getElementById("lgStatus");
+          const userEl = document.getElementById("lgUser");
+          const passEl = document.getElementById("lgPass");
+          const eye = document.getElementById("lgEye");
+          const submitBtn = form.querySelector('button[type="submit"]');
+          const text = (k) => window.dsText(k);
+
+          function say(key, kind) {
+            st.className = "status on " + kind;
+            st.setAttribute("data-i18n", key);
+            st.textContent = text(key);
+          }
+
+          /* Eye icon: password is visible only while the icon is pressed/touched. */
+          function reveal(on) {
+            passEl.type = on ? "text" : "password";
+            eye.classList.toggle("on", on);
+          }
+          function eyeLabel() {
+            const l = text("lg_eye");
+            eye.setAttribute("aria-label", l);
+            eye.title = l;
+          }
+          eyeLabel();
+          new MutationObserver(eyeLabel).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+          eye.addEventListener("pointerdown", (e) => { e.preventDefault(); reveal(true); });
+          ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((ev) => eye.addEventListener(ev, () => reveal(false)));
+          eye.addEventListener("contextmenu", (e) => e.preventDefault());
+          eye.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); reveal(true); } });
+          eye.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") reveal(false); });
+
+          /* Sign in with Firebase Authentication. No password exists in this code. */
+          let auth = null;
+          const configured = !String(firebaseConfig.apiKey).startsWith("PASTE");
+          if (configured) auth = getAuth(initializeApp(firebaseConfig));
+
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            reveal(false);
+            const u = userEl.value.trim().toLowerCase();
+            const p = passEl.value;
+            if (!u || !p) return say("lg_err", "err");
+            if (!configured) return say("lg_cfg", "err");
+            if (u !== ADMIN_USERNAME) return say("lg_bad", "err"); /* same message as a wrong password */
+            submitBtn.disabled = true;
+            say("lg_wait", "ok");
+            try {
+              await setPersistence(auth, browserSessionPersistence); /* login ends when the tab closes */
+              await signInWithEmailAndPassword(auth, ADMIN_EMAIL, p);
+              passEl.value = "";
+              location.replace("admin-dashboard.html");
+            } catch (err) {
+              const c = err && err.code;
+              say(c === "auth/too-many-requests" ? "lg_many" : c === "auth/network-request-failed" ? "lg_net" : "lg_bad", "err");
+              submitBtn.disabled = false;
+            }
+          });
         </script>
       </div>
       <!-- empty placeholders so the shared script runs on this page -->
@@ -4215,6 +4282,12 @@
             lg_btn: "Log in",
             lg_msg: "Login is not available yet.",
             lg_err: "Please enter your username and password.",
+            lg_bad: "Incorrect username or password.",
+            lg_wait: "Signing in…",
+            lg_many: "Too many attempts. Please wait a few minutes and try again.",
+            lg_net: "Network error. Please check your connection.",
+            lg_cfg: "Login is not configured yet.",
+            lg_eye: "Press and hold to show password",
             nav_products: "Products",
             nav_all: "Full catalogue",
             nav_operating: "Surgical lights",
@@ -4649,6 +4722,12 @@
             lg_btn: "Iniciar sesión",
             lg_msg: "El acceso todavía no está disponible.",
             lg_err: "Introduzca su nombre de usuario y contraseña.",
+            lg_bad: "Nombre de usuario o contraseña incorrectos.",
+            lg_wait: "Iniciando sesión…",
+            lg_many: "Demasiados intentos. Espere unos minutos e inténtelo de nuevo.",
+            lg_net: "Error de red. Compruebe su conexión.",
+            lg_cfg: "El acceso todavía no está configurado.",
+            lg_eye: "Mantenga pulsado para mostrar la contraseña",
             nav_products: "Productos",
             nav_all: "Catálogo completo",
             nav_operating: "Lámparas quirúrgicas",
@@ -5084,6 +5163,12 @@
             lg_btn: "Iniciar sessão",
             lg_msg: "O início de sessão ainda não está disponível.",
             lg_err: "Introduza o seu nome de utilizador e palavra-passe.",
+            lg_bad: "Nome de utilizador ou palavra-passe incorretos.",
+            lg_wait: "A iniciar sessão…",
+            lg_many: "Demasiadas tentativas. Aguarde alguns minutos e tente novamente.",
+            lg_net: "Erro de rede. Verifique a sua ligação.",
+            lg_cfg: "O início de sessão ainda não está configurado.",
+            lg_eye: "Mantenha premido para mostrar a palavra-passe",
             nav_products: "Produtos",
             nav_all: "Catálogo completo",
             nav_operating: "Focos cirúrgicos",
@@ -5518,6 +5603,12 @@
             lg_btn: "Anmelden",
             lg_msg: "Die Anmeldung ist noch nicht verfügbar.",
             lg_err: "Bitte Benutzername und Passwort eingeben.",
+            lg_bad: "Benutzername oder Passwort falsch.",
+            lg_wait: "Anmeldung läuft…",
+            lg_many: "Zu viele Versuche. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",
+            lg_net: "Netzwerkfehler. Bitte prüfen Sie Ihre Verbindung.",
+            lg_cfg: "Die Anmeldung ist noch nicht eingerichtet.",
+            lg_eye: "Gedrückt halten, um das Passwort anzuzeigen",
             nav_products: "Produkte",
             nav_all: "Gesamtkatalog",
             nav_operating: "OP-Leuchten",
