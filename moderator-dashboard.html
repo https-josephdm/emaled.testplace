@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EMALED® Moderator Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@400;600&display=swap">
+<style>:root{--bg:#f5f7fa;--surface:#fff;--surface2:#eaeff6;--ink:#0c1d36;--muted:#52617a;--line:#d8dfea;--accent:#2b6cb0;--btn:#0b2547;--btn-ink:#fff;--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b;--okbg:rgba(31,138,91,.12);--warnbg:rgba(183,121,31,.14);--badbg:rgba(192,57,43,.12);--infobg:rgba(43,108,176,.12);--display:"Sora",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;--radius:14px;--shadow:0 1px 2px rgba(7,26,51,.05),0 14px 34px rgba(7,26,51,.08)}
+:root[data-theme=dark]{--bg:#07111f;--surface:#0d1b2f;--surface2:#122440;--ink:#e8eef7;--muted:#9db0c8;--line:#1d3252;--accent:#7db3e8;--btn:#7db3e8;--btn-ink:#06162b;--ok:#4cc38a;--warn:#e2b04a;--bad:#ef7b6e;--okbg:rgba(76,195,138,.14);--warnbg:rgba(226,176,74,.14);--badbg:rgba(239,123,110,.14);--infobg:rgba(125,179,232,.14);--shadow:0 14px 34px rgba(0,0,0,.38);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.04em;padding:4px 10px 2px}
+.role{margin:0 10px 14px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:500}
+.nav button:hover{background:var(--surface2);color:var(--ink)}
+.nav button[aria-current=true]{background:var(--infobg);color:var(--accent);font-weight:600}
+.nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav .count{margin-left:auto;font-size:12px;background:var(--surface2);border-radius:99px;padding:0 8px}
+.nav svg,.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--btn-ink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.side-foot small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+main{padding:28px clamp(16px,3vw,40px) 60px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:26px}.top p{margin:2px 0 0;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--btn);color:var(--btn-ink);border-color:transparent}.btn.pri:hover{opacity:.9}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.bad{color:var(--bad)}
+.icon-btn{width:38px;padding:0;justify-content:center;height:38px}
+.menu-btn{display:none}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card h2{font-size:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi small{color:var(--muted);font-size:13px}
+.kpi b{display:block;font:600 30px/1.2 var(--display);margin:4px 0 2px}
+.kpi span{font-size:13px;color:var(--muted)}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.cols{grid-template-columns:2fr 1fr}
+.view{display:none}.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.tw{overflow-x:auto;margin:0 -8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .sub{display:block;color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-info{background:var(--infobg);color:var(--accent)}.p-mute{background:var(--surface2);color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar input,.bar select,.form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.bar input[type=search]{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .grow{flex:1;min-width:0}.list small{color:var(--muted);display:block}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--accent)}
+.cards3{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.form{display:grid;gap:12px}.form label{font-weight:600;font-size:13px;display:grid;gap:5px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+.meter{height:8px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.chart{width:100%;height:200px;display:block}.chart text{fill:var(--muted);font-size:11px;font-family:var(--body)}.chart .b{fill:var(--accent)}.chart .g{stroke:var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:var(--shadow);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+body:not(.authed) .app{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;color:var(--muted);font-weight:600;padding:20px;text-align:center}
+body.authed .gate{display:none}
+details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
+details .form{margin-top:8px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:40;width:260px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.menu-btn{display:inline-flex}.cols{grid-template-columns:1fr}}
+.side-foot{flex-wrap:wrap}.side-foot #logout{width:100%;justify-content:center;white-space:nowrap}
+.form textarea{min-height:96px;resize:vertical}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">Checking access…</div>
+<div class="app">
+<aside class="side" aria-label="Sidebar">
+ <div class="brand">EMALED®</div><div class="role">Moderator</div>
+ <nav class="nav" aria-label="Dashboard"><button data-v="overview" data-t="Overview" data-s="Business and system health"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button><button data-v="news" data-t="News" data-s="Create, edit and delete posts for the main page"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/></svg>News</button></nav>
+ <div class="side-foot"><div class="avatar" id="sbAv">EA</div><div style="min-width:0"><b id="sbName">emaled_admin</b><small>Administrator</small></div><button class="btn sm" id="logout" type="button">Log out</button></div>
+</aside>
+<main>
+ <div class="top">
+  <div style="display:flex;gap:10px;align-items:center"><button class="btn icon-btn menu-btn" id="menu" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="title"></h1><p id="sub"></p></div></div>
+  <div class="tools"><button class="btn icon-btn" id="theme" aria-label="Toggle theme"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+ </div>
+ 
+<section class="view" id="overview">
+ <div class="grid kpis">
+  <div class="card kpi"><small>Published posts</small><b id="k1">0</b><span>visible on the News page</span></div>
+  <div class="card kpi"><small>Hidden posts</small><b id="k3">0</b><span>saved, not visible</span></div>
+ </div>
+</section>
+
+<section class="view" id="news"><div class="card">
+ <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
+ <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
+  <label>Picture or video (optional, video max 50 MB)<input id="nI" type="file" accept="image/*,video/mp4,video/webm"></label><div id="nP"></div>
+  <label>Or video file name (file kept next to news.html)<input id="nV" placeholder="sampnews.mp4" maxlength="120"></label>
+  <label>Title (English)<input id="nT" required maxlength="200"></label>
+  <label>Text (English)<textarea id="nB" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (Spanish)<input id="nT_es" required maxlength="200"></label>
+  <label>Text (Spanish)<textarea id="nB_es" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (Portuguese)<input id="nT_pt" required maxlength="200"></label>
+  <label>Text (Portuguese)<textarea id="nB_pt" rows="4" required maxlength="5000"></textarea></label>
+  <label>Title (German)<input id="nT_de" required maxlength="200"></label>
+  <label>Text (German)<textarea id="nB_de" rows="4" required maxlength="5000"></textarea></label>
+  <label>Status<select id="nS"><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
+  <div style="display:flex;gap:8px"><button class="btn pri" type="submit" id="nSave">Save</button><button class="btn" type="button" id="nX">Cancel</button></div><p id="nErr" role="alert" style="color:var(--bad);margin:0;font-weight:600"></p></form>
+ <div class="tw"><table id="nt"></table></div>
+ <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; the date is set automatically when you create a post.</p></div></section>
+
+
+
+ 
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, setPersistence, inMemoryPersistence, deleteUser } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
+const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
+const fbApp=configured?initializeApp(firebaseConfig):null,auth=configured?getAuth(fbApp):null,db=configured?getFirestore(fbApp,"default"):null;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function pill(txt,k){return `<span class="pill p-${k}">${esc(txt)}</span>`}
+function show(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));$$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===id));const b=$(`.nav button[data-v="${id}"]`);if(b){$('#title').textContent=b.dataset.t||b.textContent.trim();$('#sub').textContent=b.dataset.s||''}$('.side').classList.remove('open');try{sessionStorage.setItem('v',id)}catch(e){}}
+function initShell(first){
+  $$('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+  $('#menu').onclick=()=>$('.side').classList.toggle('open');
+  const root=document.documentElement;let th='dark';try{th=localStorage.getItem('th')||'dark'}catch(e){}
+  root.dataset.theme=th;
+  $('#theme').onclick=()=>{th=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=th;try{localStorage.setItem('th',th)}catch(e){}};
+  let v=first;try{v=sessionStorage.getItem('v')||first}catch(e){} if(!$('#'+v))v=first;show(v);
+}
+let me=ADMIN_USERNAME;
+/* ---- audit log (Firestore, newest 100) ---- */
+function log(action){return addDoc(collection(db,'audit'),{action:action.slice(0,300),by:me,at:serverTimestamp()}).catch(e=>{console.error(e);toast('Audit log not saved: '+(e.code||e.message))})}
+/* ---- news management (Firebase Firestore) ---- */
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>800000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>800000?rej(new Error('big')):res(d)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
+function initNews(me){
+ const col=collection(db,'news'),langs=['es','pt','de'],sk={published:'ok',hidden:'mute'};
+ let posts=[],ed=null,img='',vid='',file=null,url='',old='';
+ const storage=getStorage(fbApp),drop=u=>{if(String(u).startsWith('https://'))deleteObject(ref(storage,u)).catch(console.warn)};
+ const form=$('#nf'),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ const okImg=u=>/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||'');
+ function pv(){if(url)URL.revokeObjectURL(url);url=file?URL.createObjectURL(file):'';const v=url||vid;
+  $('#nP').innerHTML=(v?`<video src="${esc(v)}" controls muted style="max-height:180px;max-width:100%;border-radius:10px;display:block;margin-bottom:8px"></video>`:okImg(img)?`<img src="${img}" alt="Selected picture" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px">`:'')+(v||img?'<button type="button" class="btn sm bad" id="nRm">Remove</button>':'');
+  const r=$('#nRm');if(r)r.onclick=()=>{img=vid='';file=null;$('#nI').value=$('#nV').value='';pv()}}
+ function open(p){$('#nErr').textContent='';ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';$('#nV').value=vid.startsWith('https://')?'':vid;pv();form.hidden=false;
+  $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nS').value=p?p.status:'published';
+  langs.forEach(l=>{$('#nT_'+l).value=p?(p.title[l]||''):'';$('#nB_'+l).value=p?(p.text[l]||''):''});
+  $('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
+ function close(){form.hidden=true;ed=null}
+ function r(){const q=$('#nq').value.toLowerCase();
+  const l=posts.filter(p=>(Object.values(p.title).join(' ')+' '+Object.values(p.text).join(' ')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  $('#k1').textContent=posts.filter(p=>p.status==='published').length;$('#k3').textContent=posts.filter(p=>p.status!=='published').length;
+  $('#nt').innerHTML='<thead><tr><th>Title</th><th>Author</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(p=>{const t=p.title.en||'',b=p.text.en||'';return `<tr><td style="display:flex;gap:10px;align-items:center">${okImg(p.image)?`<img src="${p.image}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<div><b>${esc(t)}</b><span class="sub">${esc(b.slice(0,70))}${b.length>70?'…':''}</span></div></td><td>${esc(p.author||'')}</td><td>${esc(p.date)}</td><td>${pill(p.status==='published'?'Published':'Hidden',sk[p.status])}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="t" data-id="${esc(p.id)}">${p.status==='published'?'Hide':'Show'}</button> <button class="btn sm" data-act="e" data-id="${esc(p.id)}">Edit</button> <button class="btn sm bad" data-act="d" data-id="${esc(p.id)}">Delete</button></td></tr>`}).join(''):'<tr><td class="empty" colspan=5>No posts yet. Click “New post”.</td></tr>')+'</tbody>'}
+ $('#nt').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const p=posts.find(x=>x.id===b.dataset.id);if(!p)return;
+  try{
+   if(b.dataset.act==='e')return open(p);
+   if(b.dataset.act==='t'){const n=p.status==='published'?'hidden':'published';await updateDoc(doc(db,'news',p.id),{status:n,updatedAt:serverTimestamp()});log((n==='published'?'showed':'hid')+' news post “'+(p.title.en||'')+'”');toast(n==='published'?'Post is now visible':'Post hidden from the website')}
+   if(b.dataset.act==='d'&&confirm('Delete this post permanently?')){await deleteDoc(doc(db,'news',p.id));drop(p.video);log('deleted news post “'+(p.title.en||'')+'”');toast('Post deleted')}
+  }catch(err){console.error(err);toast('Action failed. Check your connection and Firestore rules.')}};
+ $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const isV=/^video\/(mp4|webm)$/.test(f.type);
+  if(!(isV||f.type.startsWith('image/'))||f.size>(isV?50:15)*1048576){toast('Choose a picture under 15 MB or an MP4/WebM under 50 MB');e.target.value='';return}
+  $('#nV').value='';
+  if(isV){file=f;img=vid='';pv();return}
+  try{img=await shrink(f);file=null;vid='';pv()}catch(err){toast('Could not use that picture. Try a smaller one.');e.target.value=''}};
+ $('#nV').onchange=e=>{vid=e.target.value.trim();if(vid){img='';file=null;$('#nI').value=''}pv()};
+ $('#nNew').onclick=()=>open(null);$('#nX').onclick=close;$('#nq').oninput=r;
+ form.onsubmit=async e=>{e.preventDefault();const title={},text={};
+  for(const l of ['en',...langs]){const k=l==='en'?'':'_'+l;title[l]=$('#nT'+k).value.trim();text[l]=$('#nB'+k).value.trim();if(!title[l]||!text[l]){toast('Fill in title and text in all 4 languages');return}}
+  const name=$('#nV').value.trim();if(name&&!/^[\w][\w.\/-]*\.(mp4|webm)$/i.test(name)){$('#nErr').textContent='Use a file name like sampnews.mp4, with no spaces.';return}
+  const sv=$('#nSave');sv.disabled=true;let step=file?'Video upload':'Save';const err_=$('#nErr');err_.textContent='';
+  const slow=setTimeout(()=>err_.textContent='Still waiting for Firebase. Check that the Firestore database exists, then your connection and ad blocker.',15000);
+  try{
+   if(file){const task=uploadBytesResumable(ref(storage,'news/'+Date.now()+(file.type==='video/webm'?'.webm':'.mp4')),file,{contentType:file.type});
+    task.on('state_changed',t=>sv.textContent='Uploading '+Math.round(t.bytesTransferred/t.totalBytes*100)+'%');await task;vid=await getDownloadURL(task.snapshot.ref);file=null}
+   step='Save';const data={title,text,status:$('#nS').value,image:okImg(img)?img:'',video:vid,author:me,updatedAt:serverTimestamp()};
+   if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,date:today(),createdAt:serverTimestamp()});
+   if(old&&old!==vid)drop(old);
+   log((ed?'edited':data.status==='published'?'published':'saved hidden')+' news post “'+title.en+'”');
+   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');open(null)}
+  catch(err){console.error(err);err_.textContent=step+' failed: '+(err.code||err.message)}
+  clearTimeout(slow);if(!form.hidden&&err_.textContent.startsWith('Still'))err_.textContent='';
+  sv.disabled=false;sv.textContent='Save'};
+ onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});r()},
+  err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
+ r()}
+function boot(){
+ $('#sbName').textContent=me;$('#sbAv').textContent=me.slice(0,2).toUpperCase();$('.side-foot small').textContent='Moderator';
+ initShell('overview');initNews(me);
+ const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
+}
+/* ---- access gate: active moderators only ---- */
+const gate=$('#gate');let booted=false,stop=null;
+const enter=()=>{document.body.classList.add('authed');if(!booted){booted=true;boot()}};
+const leave=async()=>{stop&&stop();try{await signOut(auth)}catch(e){}location.replace('login.html')};
+$('#logout').onclick=async()=>{await Promise.race([log('logged out'),new Promise(r=>setTimeout(r,1500))]);leave()};
+if(!configured){gate.textContent='Firebase is not configured yet. Fill in firebase-config.js (see SETUP.md).'}
+else onAuthStateChanged(auth,u=>{
+ if(!u){location.replace('login.html');return}
+ if(u.email===ADMIN_EMAIL){location.replace('admin-dashboard.html');return}
+ stop&&stop();stop=onSnapshot(doc(db,'users',u.uid),d=>{const x=d.data();if(!x||x.status!=='Active'||x.role!=='Moderator')return leave();me=x.username;enter()},leave);
+});
+</script>
+</body></html>
