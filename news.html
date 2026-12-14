@@ -7413,6 +7413,8 @@
 .nw-feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--nwr);overflow:hidden;box-shadow:var(--shadow)}
 .nw-vid{position:relative;aspect-ratio:16/9;background:#000}
 .nw-vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.nw-vid img{width:100%;height:100%;object-fit:cover;display:block}
+.nw-empty{color:var(--muted);font-size:16px}
 .nw-badge{position:absolute;top:14px;left:14px;z-index:2;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:6px;pointer-events:none}
 .nw-body{padding:24px 28px 28px}
 .nw-date{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
@@ -7439,50 +7441,76 @@
 (function(){
 /* ===== Edit news here. Grouping is automatic by date:
    newest item = big featured card; same month = side cards; previous month = bottom row. ===== */
-var NEWS=[
+var DEMO=[
  {date:"2026-12-09",video:"sampnews.mp4",
   title:{en:"The mobile surgical lights EMALED 500 mobile and EMALED 560 mobile",es:"Las lámparas quirúrgicas móviles EMALED 500 mobile y EMALED 560 mobile",pt:"Os focos cirúrgicos móveis EMALED 500 mobile e EMALED 560 mobile",de:"Die mobilen Operationsleuchten EMALED 500 mobile und EMALED 560 mobile"},
   text:{en:"Our big surgical lights EMALED 500 and 560 are now also available in the mobile version.",es:"Nuestras grandes lámparas quirúrgicas EMALED 500 y 560 ahora también están disponibles en versión móvil.",pt:"Os nossos grandes focos cirúrgicos EMALED 500 e 560 estão agora também disponíveis na versão móvel.",de:"Unsere großen Operationsleuchten EMALED 500 und 560 sind jetzt auch in der mobilen Version erhältlich."}},
  {date:"2026-12-08"},{date:"2026-12-05"},{date:"2026-12-04"},{date:"2026-12-03"},{date:"2026-12-02"},{date:"2026-12-01"},
  {date:"2026-11-28"},{date:"2026-11-26"},{date:"2026-11-22"},{date:"2026-11-18"},{date:"2026-11-10"},{date:"2026-11-07"},{date:"2026-11-04"},{date:"2026-11-02"}
 ];
+var NEWS=[],ready=false;
 var L={
- en:{latest:"Latest",month:"This month",prev:"Previous month",title:"News headline",text:"Short summary of the news item goes here.",ph:"Image"},
- es:{latest:"Última",month:"Este mes",prev:"Mes anterior",title:"Titular de la noticia",text:"Aquí va un breve resumen de la noticia.",ph:"Imagen"},
- pt:{latest:"Mais recente",month:"Este mês",prev:"Mês anterior",title:"Título da notícia",text:"Aqui vai um breve resumo da notícia.",ph:"Imagem"},
- de:{latest:"Neueste",month:"Diesen Monat",prev:"Vormonat",title:"Nachrichtentitel",text:"Hier steht eine kurze Zusammenfassung.",ph:"Bild"}
+ en:{latest:"Latest",empty:"No news yet. Please check back soon.",month:"This month",prev:"Previous month",title:"News headline",text:"Short summary of the news item goes here.",ph:"Image"},
+ es:{latest:"Última",empty:"Todavía no hay noticias. Vuelva pronto.",month:"Este mes",prev:"Mes anterior",title:"Titular de la noticia",text:"Aquí va un breve resumen de la noticia.",ph:"Imagen"},
+ pt:{latest:"Mais recente",empty:"Ainda não há notícias. Volte em breve.",month:"Este mês",prev:"Mês anterior",title:"Título da notícia",text:"Aqui vai um breve resumo da notícia.",ph:"Imagem"},
+ de:{latest:"Neueste",empty:"Noch keine Neuigkeiten. Schauen Sie bald wieder vorbei.",month:"Diesen Monat",prev:"Vormonat",title:"Nachrichtentitel",text:"Hier steht eine kurze Zusammenfassung.",ph:"Bild"}
 };
 function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en"}
-function pick(o,l,d){return o?(o[l]||o.en):d}
+function pick(o,l,d){return o?(o[l]||o.en||d):d}
+function safeImg(u){return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||"")?u:""}
+function safeVid(u){return /^[\w][\w.\/-]*\.(mp4|webm)$/i.test(u||"")?u:""}
 function fmt(d,l){try{return new Date(d+"T00:00:00").toLocaleDateString({en:"en-GB",es:"es-ES",pt:"pt-PT",de:"de-DE"}[l],{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function card(n,l,i){
- var img=n.image?'style="background-image:url(\''+esc(n.image)+'\')"':'';
- return '<article class="nw-card"><div class="nw-img" '+img+'>'+(n.image?'':L[l].ph)+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p>'+esc(pick(n.text,l,L[l].text))+'</p></div></article>';
+ var im=safeImg(n.image),img=im?'style="background-image:url(\''+im+'\')"':'';
+ return '<article class="nw-card"><div class="nw-img" '+img+'>'+(im?'':L[l].ph)+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p>'+esc(pick(n.text,l,L[l].text))+'</p></div></article>';
 }
 function render(){
- var l=lang(),items=NEWS.slice().sort(function(a,b){return a.date<b.date?1:-1});
+ if(!ready)return;
+ var l=lang(),feat=document.getElementById("nwFeat"),sideEl=document.getElementById("nwSide"),prevEl=document.getElementById("nwPrev"),lm=document.getElementById("nwLblMonth"),lp=document.getElementById("nwLblPrev");
+ if(!NEWS.length){feat.dataset.key="";feat.innerHTML='<div class="nw-body"><p class="nw-empty">'+esc(L[l].empty)+'</p></div>';sideEl.innerHTML="";prevEl.innerHTML="";lm.textContent="";lp.textContent="";return}
+ var items=NEWS.slice().sort(function(a,b){return a.date<b.date?1:-1});
  var f=items[0],ym=f.date.slice(0,7);
  var py=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1);
  var pm=py.getFullYear()+"-"+String(py.getMonth()+1).padStart(2,"0");
  var side=items.slice(1).filter(function(n){return n.date.slice(0,7)===ym});
  var prev=items.filter(function(n){return n.date.slice(0,7)===pm});
- var feat=document.getElementById("nwFeat");
- var vid=feat.querySelector("video");
- if(!vid){
-  feat.innerHTML='<div class="nw-vid"><span class="nw-badge"></span><video controls autoplay muted loop playsinline preload="auto" src="'+esc(f.video)+'"></video></div><div class="nw-body"><p class="nw-date"></p><h3></h3><p class="nw-ft"></p></div>';
+ var vid=safeVid(f.video),im=safeImg(f.image),key=(f.id||f.date)+"|"+vid+"|"+(im?im.length:0);
+ if(feat.dataset.key!==key){
+  var media=vid?'<video controls autoplay muted loop playsinline preload="auto" src="'+esc(vid)+'"></video>':(im?'<img src="'+im+'" alt="">':'');
+  feat.innerHTML='<div class="nw-vid"><span class="nw-badge"></span>'+media+'</div><div class="nw-body"><p class="nw-date"></p><h3></h3><p class="nw-ft"></p></div>';
+  feat.dataset.key=key;
  }
  feat.querySelector(".nw-badge").textContent=L[l].latest;
  feat.querySelector(".nw-date").textContent=fmt(f.date,l);
- feat.querySelector("h3").textContent=pick(f.title,l);
- feat.querySelector(".nw-ft").textContent=pick(f.text,l);
- document.getElementById("nwLblMonth").textContent=L[l].month;
- document.getElementById("nwLblPrev").textContent=L[l].prev;
- document.getElementById("nwSide").innerHTML=side.map(function(n,i){return card(n,l,i)}).join("");
- document.getElementById("nwPrev").innerHTML=prev.map(function(n,i){return card(n,l,i)}).join("");
+ feat.querySelector("h3").textContent=pick(f.title,l,"");
+ feat.querySelector(".nw-ft").textContent=pick(f.text,l,"");
+ lm.textContent=L[l].month;
+ lp.textContent=L[l].prev;
+ sideEl.innerHTML=side.map(function(n,i){return card(n,l,i)}).join("");
+ prevEl.innerHTML=prev.map(function(n,i){return card(n,l,i)}).join("");
 }
-render();
+window.emaledNews={set:function(a){NEWS=a;ready=true;render()},demo:function(){NEWS=DEMO;ready=true;render()}};
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+(async function () {
+  const api = window.emaledNews;
+  if (!api) return;
+  if (String(firebaseConfig.apiKey).startsWith("PASTE")) { api.demo(); return; } /* not configured yet: show demo layout */
+  try {
+    const db = getFirestore(initializeApp(firebaseConfig));
+    /* Visitors can only ever read published posts (enforced by firestore.rules). */
+    const snap = await getDocs(query(collection(db, "news"), where("status", "==", "published")));
+    api.set(snap.docs.map(function (d) {
+      const x = d.data();
+      return { id: d.id, date: String(x.date || ""), title: x.title || {}, text: x.text || {}, image: x.image || "", video: x.video || "" };
+    }).filter(function (n) { return /^\d{4}-\d{2}-\d{2}$/.test(n.date); }));
+  } catch (e) { console.error(e); api.set([]); }
 })();
 </script>
 </body>
