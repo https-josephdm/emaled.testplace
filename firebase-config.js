@@ -4,12 +4,12 @@
 // NEVER put the admin password in this file or anywhere in the code.
 
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDlt6D0HQ4yGvaovjVNayEAEPWWq1vXOag",
+  authDomain: "emaled-e92f4.firebaseapp.com",
+  projectId: "emaled-e92f4",
+  storageBucket: "emaled-e92f4.firebasestorage.app",
+  messagingSenderId: "420094280728",
+  appId: "1:420094280728:web:8056fae10cbade91d56f6d"
 };
 
 // Firebase logs in with an email, so the username maps to this account.
