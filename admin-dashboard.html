@@ -116,6 +116,7 @@ details .form{margin-top:8px}
  <div class="bar"><input type="search" id="nq" placeholder="Search posts" aria-label="Search posts"><button class="btn pri" id="nNew">New post</button></div>
  <form class="form" id="nf" hidden style="background:var(--surface2);padding:16px;border-radius:12px;margin-bottom:16px"><h2 id="nH" style="font-size:16px">New post</h2>
   <label>Picture or video (optional, video max 50 MB)<input id="nI" type="file" accept="image/*,video/mp4,video/webm"></label><div id="nP"></div>
+  <label>Or video file name (file kept next to news.html)<input id="nV" placeholder="sampnews.mp4" maxlength="120"></label>
   <label>Title (English)<input id="nT" required maxlength="200"></label>
   <label>Text (English)<textarea id="nB" rows="4" required maxlength="5000"></textarea></label>
   <label>Title (Spanish)<input id="nT_es" required maxlength="200"></label>
@@ -171,8 +172,8 @@ function initNews(me){
  const okImg=u=>/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u||'');
  function pv(){if(url)URL.revokeObjectURL(url);url=file?URL.createObjectURL(file):'';const v=url||vid;
   $('#nP').innerHTML=(v?`<video src="${esc(v)}" controls muted style="max-height:180px;max-width:100%;border-radius:10px;display:block;margin-bottom:8px"></video>`:okImg(img)?`<img src="${img}" alt="Selected picture" style="max-height:140px;border-radius:10px;display:block;margin-bottom:8px">`:'')+(v||img?'<button type="button" class="btn sm bad" id="nRm">Remove</button>':'');
-  const r=$('#nRm');if(r)r.onclick=()=>{img=vid='';file=null;$('#nI').value='';pv()}}
- function open(p){$('#nErr').textContent='';ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';pv();form.hidden=false;
+  const r=$('#nRm');if(r)r.onclick=()=>{img=vid='';file=null;$('#nI').value=$('#nV').value='';pv()}}
+ function open(p){$('#nErr').textContent='';ed=p?p.id:null;img=p?p.image:'';vid=old=p?p.video:'';file=null;$('#nI').value='';$('#nV').value=vid.startsWith('https://')?'':vid;pv();form.hidden=false;
   $('#nT').value=p?(p.title.en||''):'';$('#nB').value=p?(p.text.en||''):'';$('#nS').value=p?p.status:'published';
   langs.forEach(l=>{$('#nT_'+l).value=p?(p.title[l]||''):'';$('#nB_'+l).value=p?(p.text[l]||''):''});
   $('#nH').textContent=p?'Edit post':'New post';$('#nT').focus()}
@@ -189,11 +190,14 @@ function initNews(me){
   }catch(err){console.error(err);toast('Action failed. Check your connection and Firestore rules.')}};
  $('#nI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const isV=/^video\/(mp4|webm)$/.test(f.type);
   if(!(isV||f.type.startsWith('image/'))||f.size>(isV?50:15)*1048576){toast('Choose a picture under 15 MB or an MP4/WebM under 50 MB');e.target.value='';return}
+  $('#nV').value='';
   if(isV){file=f;img=vid='';pv();return}
   try{img=await shrink(f);file=null;vid='';pv()}catch(err){toast('Could not use that picture. Try a smaller one.');e.target.value=''}};
+ $('#nV').onchange=e=>{vid=e.target.value.trim();if(vid){img='';file=null;$('#nI').value=''}pv()};
  $('#nNew').onclick=()=>open(null);$('#nX').onclick=close;$('#nq').oninput=r;
  form.onsubmit=async e=>{e.preventDefault();const title={},text={};
   for(const l of ['en',...langs]){const k=l==='en'?'':'_'+l;title[l]=$('#nT'+k).value.trim();text[l]=$('#nB'+k).value.trim();if(!title[l]||!text[l]){toast('Fill in title and text in all 4 languages');return}}
+  const name=$('#nV').value.trim();if(name&&!/^[\w][\w.\/-]*\.(mp4|webm)$/i.test(name)){$('#nErr').textContent='Use a file name like sampnews.mp4, with no spaces.';return}
   const sv=$('#nSave');sv.disabled=true;let step=file?'Video upload':'Save';const err_=$('#nErr');err_.textContent='';
   const slow=setTimeout(()=>err_.textContent='Still waiting for Firebase. Check that the Firestore database exists, then your connection and ad blocker.',15000);
   try{
@@ -203,7 +207,7 @@ function initNews(me){
    if(ed)await updateDoc(doc(db,'news',ed),data);else await addDoc(col,{...data,date:today(),createdAt:serverTimestamp()});
    if(old&&old!==vid)drop(old);
    log((ed?'edited':data.status==='published'?'published':'saved hidden')+' news post “'+title.en+'”');
-   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');if(ed)close();else open(null)}
+   toast(ed?'Post updated':data.status==='published'?'Post published':'Hidden post saved');open(null)}
   catch(err){console.error(err);err_.textContent=step+' failed: '+(err.code||err.message)}
   clearTimeout(slow);if(!form.hidden&&err_.textContent.startsWith('Still'))err_.textContent='';
   sv.disabled=false;sv.textContent='Save'};
