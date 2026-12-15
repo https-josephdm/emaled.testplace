@@ -155,9 +155,8 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
  <div class="tw"><table id="nt"></table></div>
  <p class="note">Published posts appear on the News page. Hidden posts stay saved here but are not shown to visitors. The newest published post is the big card; the date is set automatically when you create a post.</p></div></section>
 
-<section class="view" id="audit"><div class="card"><div class="bar"><input type="search" id="alq" placeholder="Search activity" aria-label="Search activity"><select id="alu" aria-label="Filter by user"><option value="">All users</option></select><select id="alt" aria-label="Filter by action"><option value="">All actions</option><option value="login">Sign-ins</option><option value="create">Created or uploaded</option><option value="edit">Edited or status changes</option><option value="delete">Deleted</option></select><select id="alp" aria-label="Filter by date"><option value="0">All time</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button class="btn" type="button" id="alr">Reset</button></div><p class="note" id="alc" style="margin:0 0 8px"></p><ul class="list" id="al"></ul></div></section>
+<section class="view" id="audit"><div class="card"><div class="bar"><select id="alu" aria-label="Filter by user"><option value="">All users</option></select><input type="search" id="alq" placeholder="Search activity" aria-label="Search activity"><select id="alt" aria-label="Filter by action"><option value="">All actions</option><option value="login">Sign-ins</option><option value="create">Created or uploaded</option><option value="edit">Edited or status changes</option><option value="delete">Deleted</option><option value="view">Opened documents</option></select><select id="alp" aria-label="Filter by date"><option value="0">All time</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button class="btn" type="button" id="alr">Reset</button></div><p class="note" id="alc" style="margin:0 0 8px"></p><ul class="list" id="al"></ul></div></section>
 
- <p class="note">News, accounts and the audit log are live (Firebase). System status is sample data.</p>
 </main>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -185,20 +184,21 @@ function initShell(first){
 let me=ADMIN_USERNAME;
 /* ---- audit log (Firestore, newest 100) ---- */
 function log(action){return addDoc(collection(db,'audit'),{action:action.slice(0,300),by:me,at:serverTimestamp()}).catch(e=>{console.error(e);toast('Audit log not saved: '+(e.code||e.message))})}
-function initAudit(isAdmin){const empty=t=>`<li class="empty">${esc(t)}</li>`;let rows=[];$('#al').innerHTML=empty('Loading…');
- const kind=a=>/^logged (in|out)/.test(a)?'login':/^deleted/.test(a)?'delete':/^(created|uploaded|published|saved hidden)/.test(a)?'create':'edit';
- if(!isAdmin)$('#alu').hidden=true;
- function r(){const q=$('#alq').value.toLowerCase(),u=$('#alu').value,t=$('#alt').value,d=+$('#alp').value,min=!d?0:d===1?new Date().setHours(0,0,0,0):Date.now()-d*864e5;
-  const l=rows.filter(x=>(!q||(x.by+' '+x.action).toLowerCase().includes(q))&&(!u||x.by===u)&&(!t||kind(x.action)===t)&&(!min||x.ms>=min));
-  $('#alc').textContent=l.length+' of '+rows.length+' entries';
+function initAudit(){const empty=t=>`<li class="empty">${esc(t)}</li>`;let rows=[],known=new Set(['emaled_admin']),unsub=null;$('#al').innerHTML=empty('Loading…');
+ const kind=a=>/^logged (in|out)/.test(a)?'login':/^deleted/.test(a)?'delete':/^opened/.test(a)?'view':/^(created|uploaded|published|saved hidden)/.test(a)?'create':'edit';
+ function fill(){const sel=$('#alu'),v=sel.value;sel.innerHTML='<option value="">All users</option>'+[...known].sort().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');sel.value=v}
+ function r(){const q=$('#alq').value.toLowerCase(),t=$('#alt').value,d=+$('#alp').value,min=!d?0:d===1?new Date().setHours(0,0,0,0):Date.now()-d*864e5;
+  const l=rows.filter(x=>(!q||(x.by+' '+x.action).toLowerCase().includes(q))&&(!t||kind(x.action)===t)&&(!min||x.ms>=min));
+  $('#alc').textContent=l.length+' of '+rows.length+' entries'+($('#alu').value?' for '+$('#alu').value:'');
   $('#al').innerHTML=l.length?l.map(x=>`<li><span class="dot"></span><div class="grow"><b>${esc(x.by)}</b> ${esc(x.action)}<small>${esc(x.t)}</small></div></li>`).join(''):empty(rows.length?'No entries match these filters.':'No activity yet.')}
- ['alq','alu','alt','alp'].forEach(id=>{$('#'+id).oninput=r;$('#'+id).onchange=r});
- $('#alr').onclick=()=>{$('#alq').value='';$('#alu').value='';$('#alt').value='';$('#alp').value='0';r()};
  const base=collection(db,'audit');
- onSnapshot(isAdmin?query(base,orderBy('at','desc'),limit(300)):query(base,where('by','==',me),limit(300)),s=>{
-  rows=s.docs.map(d=>{const x=d.data(),dt=x.at?x.at.toDate():new Date();return{by:x.by||'',action:x.action||'',ms:dt.getTime(),t:dt.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}}).sort((a,b)=>b.ms-a.ms);
-  if(isAdmin){const sel=$('#alu'),v=sel.value;sel.innerHTML='<option value="">All users</option>'+[...new Set(rows.map(x=>x.by))].sort().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');sel.value=v}
-  r()},e=>{console.error(e);$('#al').innerHTML=empty('Could not load the audit log ('+e.code+'). Publish the latest Firestore rules.')})}
+ function sub(){unsub&&unsub();const u=$('#alu').value;
+  unsub=onSnapshot(u?query(base,where('by','==',u),limit(500)):query(base,orderBy('at','desc'),limit(300)),s=>{
+   rows=s.docs.map(d=>{const x=d.data(),dt=x.at?x.at.toDate():new Date();return{by:x.by||'',action:x.action||'',ms:dt.getTime(),t:dt.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}}).sort((a,b)=>b.ms-a.ms);
+   rows.forEach(x=>known.add(x.by));fill();r()},e=>{console.error(e);$('#al').innerHTML=empty('Could not load the audit log ('+e.code+'). Publish the latest Firestore rules.')})}
+ $('#alu').onchange=sub;['alq','alt','alp'].forEach(id=>{$('#'+id).oninput=r;$('#'+id).onchange=r});
+ $('#alr').onclick=()=>{const c=$('#alu').value;$('#alq').value='';$('#alu').value='';$('#alt').value='';$('#alp').value='0';c?sub():r()};
+ sub()}
 /* ---- news management (Firebase Firestore) ---- */
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>800000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}d.length>800000?rej(new Error('big')):res(d)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
 function initNews(me){
