@@ -3172,18 +3172,19 @@
             try {
               await setPersistence(auth, browserSessionPersistence); /* login ends when the tab closes */
               const cred = await signInWithEmailAndPassword(auth, isAdmin ? ADMIN_EMAIL : name + "@emaled.app", p);
+              let dest = "admin-dashboard.html";
               if (!isAdmin) {
                 const x = (await getDoc(doc(getFirestore(auth.app, "default"), "users", cred.user.uid))).data();
-                if (!x || x.status !== "Active" || x.role !== "Moderator") {
+                if (!x || x.status !== "Active" || (x.role !== "Moderator" && x.role !== "Customer")) {
                   await signOut(auth);
                   say("lg_bad", "err");
-                  if (x && x.status === "Active") { st.removeAttribute("data-i18n"); st.textContent = "The customer area is not available yet."; }
                   submitBtn.disabled = false;
                   return;
                 }
+                dest = x.role === "Customer" ? "customer-dashboard.html" : "moderator-dashboard.html";
               }
               passEl.value = "";
-              location.replace("admin-dashboard.html");
+              location.replace(isAdmin ? "admin-dashboard.html" : dest);
             } catch (err) {
               const c = err && err.code;
               say(c === "auth/too-many-requests" ? "lg_many" : c === "auth/network-request-failed" ? "lg_net" : "lg_bad", "err");
