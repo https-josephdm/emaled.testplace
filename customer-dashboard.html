@@ -106,6 +106,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
 .modal-in{max-width:780px;width:100%;max-height:90vh;overflow:auto}
 .modal .post img,.modal .post video{max-height:60vh;object-fit:contain;background:var(--surface2);width:100%}
 .modal .post h2{font-size:22px;margin:4px 0 8px;display:block}.modal .post p{white-space:pre-line;color:var(--ink)}
+.top{position:sticky;top:0;z-index:30;margin:-30px calc(-1*clamp(16px,3vw,44px)) 26px;padding:18px clamp(16px,3vw,44px);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ async function openPdf(f){const w=window.open('','_blank');try{
  if(w)w.location.href=u;else{const l=document.createElement('a');l.href=u;l.download=f.title+'.pdf';l.click()}
  setTimeout(()=>URL.revokeObjectURL(u),12e4)}
  catch(e){console.error(e);if(w)w.close();toast('Could not open the file: '+(e.code||e.message))}}
-const log=a=>addDoc(collection(db,'audit'),{action:a.slice(0,300),by:me.username,at:serverTimestamp()}).catch(console.warn);
+const log=a=>addDoc(collection(db,'audit'),{action:a.slice(0,300),by:me.username,at:serverTimestamp()}).catch(e=>console.error('Audit entry not saved:',e.code||e.message));
 let me=null,files=[],posts=[],lang='en',booted=false,stop=null,subs=[],pwShown=false;
 const sz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const fdate=t=>t?t.toDate().toLocaleDateString('en-GB',{dateStyle:'medium'}):'';
