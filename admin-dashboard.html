@@ -14,12 +14,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent);text-decoration:none}
 .app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
 .side{position:sticky;top:0;height:100vh;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
-.brand{display:block;padding:2px 8px}
-.brand img.logo{height:44px;width:auto;display:block;border-radius:8px}
-.brand img.logo-dark{display:none}
-:root[data-theme=dark] .brand img.logo-light{display:none}
-:root[data-theme=dark] .brand img.logo-dark{display:block}
-.role{margin:6px 10px 16px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.03em;padding:2px 10px}
+.brand::before{content:"";width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--btn),var(--accent2));box-shadow:0 6px 16px -4px var(--btn)}
+.role{margin:2px 10px 18px 48px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
 .nav{display:grid;gap:2px}
 .nav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:11px;cursor:pointer;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
 .nav button:hover{background:var(--surface2);color:var(--ink)}
@@ -99,6 +96,11 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
 .post h3{font-size:16px;margin-bottom:4px}.post p{color:var(--muted);margin:6px 0 0;white-space:pre-line}
 .kv{display:grid;grid-template-columns:140px 1fr;gap:12px 16px;margin:0}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;word-break:break-all}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:40;width:270px;transform:translateX(-100%);transition:transform .25s;background:var(--surface)}.side.open{transform:none}.menu-btn{display:inline-flex}.cols{grid-template-columns:1fr}.kv{grid-template-columns:1fr;gap:2px}.kv dd{margin-bottom:10px}}
+.chart{width:100%;height:auto;display:block}.chart text{fill:var(--muted);font-size:11px;font-family:inherit}.chart .g{stroke:var(--line);stroke-dasharray:3 4}.chart rect.b{transition:opacity .15s}.chart rect.b:hover{opacity:.75}
+.donw{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.don{width:150px;height:150px;flex:none}.don text{font-family:inherit;text-anchor:middle}.don .dn{font-size:8px;font-weight:700;fill:var(--ink)}.don .ds{font-size:3.2px;fill:var(--muted)}
+.leg{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:140px}.leg li{display:flex;align-items:center;gap:10px}.leg i{width:10px;height:10px;border-radius:3px;flex:none}.leg b{margin-left:auto}
+.att li{cursor:pointer}.att li:hover .grow{color:var(--accent)}.ovrow{margin-top:16px}
+.ftile{width:34px;height:40px;border-radius:8px;background:var(--badbg);color:var(--bad);display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
 </style>
 </head>
 <body>
@@ -119,11 +121,16 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
  <div class="grid kpis">
   <div class="card kpi"><small>Published posts</small><b id="k1">0</b><span>visible on the News page</span></div>
   <div class="card kpi"><small>Hidden posts</small><b id="k3">0</b><span>saved, not visible</span></div>
-  <div class="card kpi"><small>PDF files</small><b id="k4">0</b><span>available to customers</span></div>
   <div class="card kpi"><small>Active accounts</small><b id="k2">0</b><span id="k2s"></span></div>
+  <div class="card kpi"><small>PDF files</small><b id="k4">0</b><span>available to customers</span></div>
  </div>
- <div class="grid">
- <div class="card"><h2>System status</h2><ul class="list"><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Website<small>Operational</small></div></li><li><span class="dot" style="background:var(--warn)"></span><div class="grow">Email delivery<small>Delayed (~4 min)</small></div></li><li><span class="dot" style="background:var(--ok)"></span><div class="grow">Backups<small>Last run 03:00</small></div></li></ul></div>
+ <div class="grid cols">
+  <div class="card"><h2>Activity, last 14 days <span class="pill p-info" id="ovT"></span></h2><div id="ovBars"></div></div>
+  <div class="card"><h2 id="ovDonT">Accounts</h2><div id="ovDon"></div></div>
+ </div>
+ <div class="grid cols ovrow">
+  <div class="card"><h2>Recent activity</h2><ul class="list" id="ovRec"></ul></div>
+  <div class="card"><h2>Needs attention</h2><ul class="list att" id="ovAtt"></ul></div>
  </div>
 </section>
 
@@ -163,7 +170,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updatePassword, setPersistence, inMemoryPersistence, deleteUser } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit, where, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, limit, where, getDocs, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { firebaseConfig, ADMIN_USERNAME, ADMIN_EMAIL } from "./firebase-config.js";
 const configured=!String(firebaseConfig.apiKey).startsWith("PASTE");
@@ -248,9 +255,37 @@ function initNews(me){
   catch(err){console.error(err);err_.textContent=step+' failed: '+(err.code||err.message)}
   clearTimeout(slow);if(!form.hidden&&err_.textContent.startsWith('Still'))err_.textContent='';
   sv.disabled=false;sv.textContent='Save'};
- onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});r()},
+ onSnapshot(col,s=>{posts=s.docs.map(d=>{const x=d.data();return{id:d.id,date:String(x.date||''),status:x.status==='published'?'published':'hidden',title:x.title||{},text:x.text||{},image:x.image||'',video:x.video||'',author:x.author||'',ts:x.createdAt?.seconds??Date.now()/1000}});S.posts=posts;ov();r()},
   err=>{console.error(err);toast('Could not load news. Check Firestore rules.')});
  r()}
+const S={posts:[],users:[],files:[],audit:[],recent:[]};let ovOn=false,ovAdmin=true;
+function ov(){if(!ovOn)return;
+ const hid=S.posts.filter(p=>p.status!=='published').length,inact=S.users.filter(u=>u.status!=='Active').length,leg=S.users.filter(u=>!u.password).length,nf=S.files.length;
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(13-i));return d}),cnt=days.map(()=>0);
+ S.audit.forEach(a=>{const t=new Date(a.d);t.setHours(0,0,0,0);const i=days.findIndex(d=>d.getTime()===t.getTime());if(i>=0)cnt[i]++});
+ const mx=Math.max(4,Math.ceil(Math.max(...cnt)/2)*2),W=560,H=200,pl=30,top=14,base=H-24,bw=(W-pl)/14,sum=cnt.reduce((a,b)=>a+b,0);
+ const grid=[0,.5,1].map(f=>{const y=base-(base-top)*f;return `<line class="g" x1="${pl}" x2="${W}" y1="${y}" y2="${y}"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${Math.round(mx*f)}</text>`}).join('');
+ const bars=cnt.map((c,i)=>{const h=c?Math.max(3,(base-top)*c/mx):0,x=pl+i*bw+7;return `<rect class="b" x="${x}" y="${base-h}" width="${bw-14}" height="${h}" rx="5" fill="url(#bg)"><title>${days[i].toLocaleDateString('en-GB',{dateStyle:'medium'})}: ${c} action${c===1?'':'s'}</title></rect><text x="${x+(bw-14)/2}" y="${H-6}" text-anchor="middle">${days[i].getDate()}</text>`}).join('');
+ $('#ovBars').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Activity over the last 14 days"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent2)"/><stop offset="1" style="stop-color:var(--btn)"/></linearGradient></defs>${grid}${bars}</svg>`;
+ $('#ovT').textContent=sum+' action'+(sum===1?'':'s');
+ const seg=[['Customers',S.users.filter(u=>u.role==='Customer'&&u.status==='Active').length,'var(--accent)']];
+ if(ovAdmin)seg.push(['Moderators',S.users.filter(u=>u.role==='Moderator'&&u.status==='Active').length,'var(--accent2)']);
+ seg.push(['Deactivated',inact,'var(--warn)']);
+ const tot=seg.reduce((a,x)=>a+x[1],0);let off=0;
+ const ring=seg.filter(x=>x[1]).map(x=>{const p=x[1]/tot*100,o=off;off+=p;return `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${x[2]}" stroke-width="5" stroke-dasharray="${Math.max(p-(seg.filter(y=>y[1]).length>1?1:0),.1)} ${100-Math.max(p-(seg.filter(y=>y[1]).length>1?1:0),.1)}" stroke-dashoffset="${25-o}"/>`}).join('');
+ $('#ovDon').innerHTML=`<div class="donw"><svg class="don" viewBox="0 0 42 42" role="img" aria-label="Accounts by type"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--surface2)" stroke-width="5"/>${ring}<text class="dn" x="21" y="22.5">${tot}</text><text class="ds" x="21" y="27">total</text></svg><ul class="leg">${seg.map(x=>`<li><i style="background:${x[2]}"></i>${x[0]}<b>${x[1]}</b></li>`).join('')}</ul></div>`;
+ $('#ovDonT').textContent=ovAdmin?'Accounts':'Customers';
+ $('#ovRec').innerHTML=S.recent.length?S.recent.map(a=>`<li><span class="dot"></span><div class="grow"><b>${esc(a.by)}</b> ${esc(a.action)}<small>${esc(a.t)}</small></div></li>`).join(''):'<li class="empty">No activity yet.</li>';
+ const att=[[hid,hid+' hidden post'+(hid===1?'':'s')+' not visible to visitors','All news posts are published','news'],[inact,inact+' deactivated account'+(inact===1?'':'s'),'No deactivated accounts','users'],[leg,leg+' account'+(leg===1?'':'s')+' without a stored password','Every password is stored','users']];
+ const rows=att.map(a=>`<li data-go="${a[3]}"><span class="dot" style="background:var(--${a[0]?'warn':'ok'})"></span><div class="grow">${a[0]?a[1]:a[2]}</div></li>`);
+ rows.push(`<li data-go="files"><span class="dot" style="background:var(--${nf?'ok':'warn'})"></span><div class="grow">${nf?nf+' PDF file'+(nf===1?'':'s')+' shared with customers':'No PDF files uploaded yet'}</div></li>`);
+ $('#ovAtt').innerHTML=rows.join('')}
+function initOverview(isAdmin){ovOn=true;ovAdmin=isAdmin;const ac=collection(db,'audit');
+ $('#overview').onclick=e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)};
+ const since=Timestamp.fromDate(new Date(Date.now()-15*864e5));
+ onSnapshot(query(ac,where('at','>=',since),orderBy('at','desc'),limit(1000)),s=>{S.audit=s.docs.map(d=>{const x=d.data();return{d:x.at?x.at.toDate():new Date()}});ov()},e=>console.warn(e));
+ onSnapshot(query(ac,orderBy('at','desc'),limit(6)),s=>{S.recent=s.docs.map(d=>{const x=d.data();return{by:x.by||'',action:x.action||'',t:x.at?x.at.toDate().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Just now'}});ov()},e=>console.warn(e));
+ ov()}
 /* ---- PDF files ---- */
 const CH=700000;
 async function openPdf(f){const w=window.open('','_blank');try{
@@ -265,7 +300,7 @@ function initFiles(){
  const col=collection(db,'files'),fm=$('#ff');let items=[],ed=null;
  const sz=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB',fdate=t=>t?t.toDate().toLocaleDateString('en-GB',{dateStyle:'medium'}):'Just now';
  function r(){const q=$('#fq').value.toLowerCase(),l=items.filter(f=>(f.title+' '+f.description).toLowerCase().includes(q));if($('#k4'))$('#k4').textContent=items.length;
-  $('#ft').innerHTML='<thead><tr><th>Document</th><th>Size</th><th>Added</th><th></th></tr></thead><tbody>'+(l.length?l.map(f=>`<tr><td><b>${esc(f.title)}</b><span class="sub">${esc(f.description)}</span></td><td>${sz(f.size)}</td><td>${esc(fdate(f.createdAt))}<span class="sub">${esc(f.by)}</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-o="${esc(f.id)}">Open</button> <button class="btn sm" data-e="${esc(f.id)}">Edit</button> <button class="btn sm bad" data-d="${esc(f.id)}">Delete</button></td></tr>`).join(''):'<tr><td class="empty" colspan=4>No PDF files yet. Click “Upload PDF”.</td></tr>')+'</tbody>'}
+  $('#ft').innerHTML='<thead><tr><th>Document</th><th>Size</th><th>Added</th><th></th></tr></thead><tbody>'+(l.length?l.map(f=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><span class="ftile">PDF</span><div><b>${esc(f.title)}</b><span class="sub">${esc(f.description)}</span></div></div></td><td>${sz(f.size)}</td><td>${esc(fdate(f.createdAt))}<span class="sub">${esc(f.by)}</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-o="${esc(f.id)}">Open</button> <button class="btn sm" data-e="${esc(f.id)}">Edit</button> <button class="btn sm bad" data-d="${esc(f.id)}">Delete</button></td></tr>`).join(''):'<tr><td class="empty" colspan=4>No PDF files yet. Click “Upload PDF”.</td></tr>')+'</tbody>'}
  function open(f){ed=f?f.id:null;fm.reset();$('#fErr').textContent='';$('#fH').textContent=f?'Edit file details':'Upload PDF';$('#fSave').textContent=f?'Save':'Upload';$('#fFl').style.display=f?'none':'';
   if(f){$('#fT').value=f.title;$('#fD').value=f.description}fm.hidden=false;$('#fT').focus()}
  $('#fNew').onclick=()=>open(null);$('#fX').onclick=()=>fm.hidden=true;$('#fq').oninput=r;
@@ -289,7 +324,7 @@ function initFiles(){
    fm.hidden=true}
   catch(x){console.error(x);if(id)for(let i=0;i<n;i++)deleteDoc(doc(db,'files',id,'parts',String(i))).catch(()=>{});err.textContent=(ed?'Save':'Upload')+' failed: '+(x.code||x.message)}
   btn.disabled=false;btn.textContent=ed?'Save':'Upload'};
- onSnapshot(col,s=>{items=s.docs.map(d=>({id:d.id,title:'',description:'',size:0,chunks:0,...d.data()})).sort((a,b)=>(b.createdAt?.seconds??9e9)-(a.createdAt?.seconds??9e9));r()},x=>{console.error(x);toast('Could not load files. Publish the latest Firestore rules.')});
+ onSnapshot(col,s=>{items=s.docs.map(d=>({id:d.id,title:'',description:'',size:0,chunks:0,...d.data()})).sort((a,b)=>(b.createdAt?.seconds??9e9)-(a.createdAt?.seconds??9e9));S.files=items;ov();r()},x=>{console.error(x);toast('Could not load files. Publish the latest Firestore rules.')});
  r()}
 /* ---- accounts (Firebase Auth + Firestore "users") ---- */
 function initAccounts(isAdmin){
@@ -299,7 +334,7 @@ function initAccounts(isAdmin){
  const fail=e=>{console.error(e);toast('Action failed: '+(e.code||e.message))};
  function r(){const q=$('#uq').value.toLowerCase(),f=$('#us').value;
   const l=users.filter(u=>(f==='All'||u.status===f)&&(u.name+' '+u.username+' '+u.email).toLowerCase().includes(q));
-  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">@${esc(u.username)} · ${esc(u.email)}</span></td><td>${isAdmin?`<select class="rs" data-id="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${roles.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.role)}</td><td>${pill(u.status,sk[u.status]||'mute')}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-edit="${esc(u.id)}">Edit</button> ${!isAdmin?'':u.status==='Active'?`<button class="btn sm" data-id="${esc(u.id)}" data-s="Deactivated">Deactivate</button>`:`<button class="btn sm" data-id="${esc(u.id)}" data-s="Active">Reactivate</button>`}${isAdmin?` <button class="btn sm bad" data-del="${esc(u.id)}">Delete</button>`:''}</td></tr>`).join(''):'<tr><td class="empty" colspan=4>No accounts yet. Click “New account”.</td></tr>')+'</tbody>'}
+  $('#ut').innerHTML='<thead><tr><th>User</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+(l.length?l.map(u=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><span class="avatar" style="width:36px;height:36px;font-size:12px">${esc((u.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div><b>${esc(u.name)}</b><span class="sub">@${esc(u.username)} · ${esc(u.email)}</span></div></div></td><td>${isAdmin?`<select class="rs" data-id="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${roles.map(x=>`<option${x===u.role?' selected':''}>${x}</option>`).join('')}</select>`:esc(u.role)}</td><td>${pill(u.status,sk[u.status]||'mute')}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-edit="${esc(u.id)}">Edit</button> ${!isAdmin?'':u.status==='Active'?`<button class="btn sm" data-id="${esc(u.id)}" data-s="Deactivated">Deactivate</button>`:`<button class="btn sm" data-id="${esc(u.id)}" data-s="Active">Reactivate</button>`}${isAdmin?` <button class="btn sm bad" data-del="${esc(u.id)}">Delete</button>`:''}</td></tr>`).join(''):'<tr><td class="empty" colspan=4>No accounts yet. Click “New account”.</td></tr>')+'</tbody>'}
  async function change(id,data,msg){const u=users.find(x=>x.id===id);try{await updateDoc(doc(db,'users',id),data);log(msg(u));toast('Account updated')}catch(e){fail(e);r()}}
  $('#ut').onchange=e=>{const t=e.target;if(t.matches('.rs'))change(t.dataset.id,{role:t.value},u=>'changed role of @'+u.username+' to '+t.value)};
  function form(u){ed=u?u.id:null;add.reset();const pw=$('#aP'),old=u&&u.password||'';$('#aErr').textContent='';
@@ -341,11 +376,11 @@ function initAccounts(isAdmin){
    err.textContent=x.code==='auth/email-already-in-use'?'That username is taken.':/operation-not-allowed|admin-restricted/.test(x.code)?'Turn on “Enable create (sign-up)” in Firebase Authentication settings.':'Could not create the account: '+(x.code||x.message)}
   signOut(maker).catch(()=>{});btn.disabled=false};
  $('#uq').oninput=r;$('#us').onchange=r;
- onSnapshot(isAdmin?collection(db,'users'):query(collection(db,'users'),where('role','==','Customer')),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));r();const a=users.filter(u=>u.status==='Active').length;if($('#k2')){$('#k2').textContent=a;$('#k2s').textContent=users.length-a+' deactivated'}},fail);
+ onSnapshot(isAdmin?collection(db,'users'):query(collection(db,'users'),where('role','==','Customer')),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));S.users=users;ov();r();const a=users.filter(u=>u.status==='Active').length;if($('#k2')){$('#k2').textContent=a;$('#k2s').textContent=users.length-a+' deactivated'}},fail);
  r()}
 function boot(isAdmin){
  $('#sbName').textContent=me;$('#sbAv').textContent=me.slice(0,2).toUpperCase();$('.side-foot small').textContent=isAdmin?'Administrator':'Moderator';
- initShell('overview');initNews(me);initFiles();
+ initShell('overview');initNews(me);initFiles();initOverview(true);
  if(isAdmin)initAccounts(true);initAudit(isAdmin);
  const k='login:'+auth.currentUser.metadata.lastSignInTime;let seen;try{seen=localStorage.getItem('al')===k;localStorage.setItem('al',k)}catch(e){}if(!seen)log('logged in');
 }
