@@ -184,8 +184,7 @@ function renderNews(){const l=[...posts].sort((a,b)=>String(b.date).localeCompar
  $('#on').innerHTML=l.length?l.slice(0,4).map(p=>`<li><span class="dot"></span><div class="grow"><b>${esc(tr(p.title,lang))}</b><small>${esc(p.date)}</small></div></li>`).join(''):'<li class="empty">No news yet.</li>'}
 function renderMe(){if(!me)return;const first=(me.name||'').split(' ')[0]||me.username;
  $('#hi').textContent='Welcome back, '+first;$('#sbName').textContent=me.name||me.username;$('#sbAv').textContent=(me.name||me.username).slice(0,2).toUpperCase();$('#k3s').textContent='@'+me.username;
- $('#kv').innerHTML=`<dt>Name</dt><dd>${esc(me.name)}</dd><dt>Email</dt><dd>${esc(me.email)}</dd><dt>Username</dt><dd>@${esc(me.username)}</dd><dt>Status</dt><dd><span class="pill p-ok">${esc(me.status)}</span></dd>`+(me.password?`<dt>Password</dt><dd><span id="pv">${pwShown?esc(me.password):'••••••••••'}</span> <button class="btn sm" type="button" id="pt">${pwShown?'Hide':'Show'}</button></dd>`:'');
- const t=$('#pt');if(t)t.onclick=()=>{pwShown=!pwShown;renderMe()}}
+ $('#kv').innerHTML=`<dt>Name</dt><dd>${esc(me.name)}</dd><dt>Email</dt><dd>${esc(me.email)}</dd><dt>Username</dt><dd>@${esc(me.username)}</dd><dt>Status</dt><dd><span class="pill p-ok">${esc(me.status)}</span></dd>`;}
 function boot(){initShell();document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;e.preventDefault();const f=files.find(x=>x.id===b.dataset.o);if(f)openPdf(f)});$('#fq').oninput=renderFiles;$('#lang').onchange=e=>{lang=e.target.value;renderNews()};
  const fail=e=>{console.error(e);toast('Could not load data: '+(e.code||e.message))};
  subs.push(onSnapshot(collection(db,'files'),s=>{files=s.docs.map(d=>({id:d.id,...d.data()}));renderFiles()},fail));
