@@ -2873,10 +2873,10 @@
           ><span class="sr on-t" data-i18n="pwr_on"></span
           ><span class="sr off-t" data-i18n="pwr_off"></span>
         </button>
-        <!-- WhatsApp: replace 490000000000 with the real number (country code + number, digits only) -->
+        <!-- WhatsApp -->
         <a
           class="nav-wa"
-          href="https://wa.me/490000000000?text=Hello%20EMALED%2C%20I%27d%20like%20more%20information."
+          href="https://wa.me/34621294481?text=Hello%2C%20I%27d%20like%20more%20information."
           target="_blank"
           rel="noopener"
           aria-label="WhatsApp"
@@ -3002,12 +3002,13 @@
             <div class="ct-cols">
               <div>
                 <p>
-                  EMA-LED GmbH<br />Ottostraße 3<br />63785 Obernburg am Main
+                  <strong>General Handyman &amp; VIP Services in Marbella</strong><br />Michel Silvano Stoppe<br />Lugar Partido Rural Majedilla del Muerto, 135<br />29649 Mijas, Málaga, Spain
                 </p>
                 <p>
-                  Phone: <a class="plain" href="tel:+496022206811">+49 (0) 6022 206 811</a
-                  ><br />Fax: +49 (0) 6022 208 754<br />E-Mail:
-                  <a href="mailto:info@emaled.de">info@emaled.de</a>
+                  Phone: <a class="plain" href="tel:+34621294481">+34 621 29 44 81</a
+                  ><br />WhatsApp: <a href="https://wa.me/34621294481" target="_blank" rel="noopener">+34 621 29 44 81</a
+                  ><br />E-Mail:
+                  <a href="mailto:Allroudhandwerker.es@gmail.com">Allroudhandwerker.es@gmail.com</a>
                 </p>
               </div>
               <div class="ct-hours">
@@ -6350,7 +6351,13 @@
               document.getElementById("fMail").value.trim(),
             );
           st.className = "status on " + (ok ? "ok" : "err");
-          st.textContent = ok ? t("fm_ok") : "Please fill in all required fields (*), enter a valid email and accept Data Protection.";
+          st.textContent = ok ? "Your email app should now open with your message. Please press Send there. If nothing opens, write to Allroudhandwerker.es@gmail.com or use WhatsApp: +34 621 29 44 81." : "Please fill in all required fields (*), enter a valid email and accept Data Protection.";
+          if (ok) {
+            var v = function (id) { return document.getElementById(id).value.trim(); };
+            window.location.href = "mailto:Allroudhandwerker.es@gmail.com?subject=" +
+              encodeURIComponent("Website enquiry from " + v("fName")) + "&body=" +
+              encodeURIComponent(v("fMsg") + "\n\nName: " + v("fName") + "\nEmail: " + v("fMail") + "\nPhone: " + v("fTel"));
+          }
         });
 
         /* 3D, tilt and reveal */
@@ -7430,12 +7437,6 @@
         var fm = document.getElementById("enquiry");
         var st = document.getElementById("fStatus");
         var again = fm.querySelector(".again");
-        fm.addEventListener("submit", function () {
-          if (st.classList.contains("ok")) {
-            fm.classList.add("sent");
-            again.hidden = false;
-          }
-        });
         again.addEventListener("click", function () {
           fm.reset();
           st.className = "status";
