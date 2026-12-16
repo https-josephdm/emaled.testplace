@@ -42,7 +42,31 @@
           navigation: auto;
         }
       }
-    </style>
+    
+      /* product photo slideshows */
+      .ph.slides {
+        background: #fff;
+      }
+      .ph.slides::after {
+        display: none;
+      }
+      .ph.slides img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 14px;
+        box-sizing: border-box;
+      }
+      #catalogue .series:has(.pdf-btn) .ph.slides img {
+        padding-top: 68px;
+      }
+      #picsCam .ph {
+        max-width: 520px;
+        margin-top: 12px !important;
+      }
+</style>
   </head>
   <body>
     <title>EMALED®</title>
@@ -3030,6 +3054,7 @@
           <div class="spec-card" style="margin-top: 28px">
             <h3 data-i18n="cam_h"></h3>
             <p class="muted" data-i18n="cam_p"></p>
+            <div id="picsCam"></div>
           </div>
         </section>
       </div>
@@ -5787,6 +5812,49 @@
           );
         }
 
+        /* Product photos from the "products" folder. Each box shows them one by one. */
+        var PICS = {
+          s200: ["200F RGB.jpg", "200W RGB.jpg"],
+          s202: ["202.jpg", "202D.jpg", "202F.jpg", "202M.jpg", "202 W.jpg"],
+          s300: ["300D.jpg", "300W neu.jpg", "300-300.jpg", "300-300-300.jpg",
+            "Leuchtenkörper 300.jpg", "Display 300 NEU.jpg"],
+          s500: ["500 mobile ohne Kamera.png", "560 mobile mit Kamera.jpg", "560-300 RGB.jpg",
+            "560-300 Acrobat.jpg", "560-300-300.jpg", "560-560_2.jpg", "3fach 560-560-560.jpg",
+            "560-560-Monitor FSN.png", "Leuchtkörper 560.png",
+            "Leuchtenkörper 560 mit Farbtemperatur.png", "Rückseite Leuchtkörper 560.png",
+            "560 Display NEU.jpg", "560 Display Farbtemperatur NEU.jpg"],
+          cam: ["Videokamera.png", "Externe Kamera.JPG", "Kamerafernbedienung.jpg",
+            "Steuerpult _ Control panel external.jpg", "Handgriff.jpg", "Handgriff mit Überzug.jpg"]
+        };
+        function picSrc(file) {
+          return "products/" + encodeURIComponent(file);
+        }
+        function slides(key, alt, cls) {
+          return (
+            '<figure class="ph slides ' + (cls || "") + '" data-pics="' + key +
+            '" data-n="0" style="margin:0"><img src="' + picSrc(PICS[key][0]) +
+            '" alt="' + alt + '" loading="lazy" /></figure>'
+          );
+        }
+        setInterval(function () {
+          document.querySelectorAll("figure.slides").forEach(function (el) {
+            if (!el.offsetParent) return; /* skip boxes that are not on screen */
+            var list = PICS[el.getAttribute("data-pics")];
+            var n = (+el.getAttribute("data-n") + 1) % list.length;
+            var next = new Image();
+            next.onload = function () {
+              var img = el.querySelector("img");
+              el.setAttribute("data-n", n);
+              img.src = next.src;
+              if (img.animate) img.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+            };
+            next.onerror = function () {
+              el.setAttribute("data-n", n); /* missing file: move on to the next one */
+            };
+            next.src = picSrc(list[n]);
+          });
+        }, 3000);
+
         var CFG = {
           single: "c_single",
           dbl: "c_double",
@@ -5904,7 +5972,7 @@
             '<article class="series" data-cat="' +
             s.cat +
             '">' +
-            ph(s.name) +
+            slides(s.id, s.name) +
             '<div class="info"><span class="eyebrow" data-i18n="' +
             CATKEY[s.cat] +
             '"></span><h3>' +
@@ -5940,7 +6008,7 @@
             var sub = k && sr.id !== "sdve" ? '<small data-i18n="' + k + '"></small>' : "";
             return '<button type="button" class="chip" data-sid="' + sr.id + '" data-i="' + j + '" aria-pressed="' + (j === i) + '">' + label + sub + "</button>";
           }).join("");
-          return '<article class="series" data-cat="' + sr.cat + '" data-sid="' + sr.id + '">' + ph(sr.name) +
+          return '<article class="series" data-cat="' + sr.cat + '" data-sid="' + sr.id + '">' + (PICS[sr.id] ? slides(sr.id, sr.name) : ph(sr.name)) +
             '<a class="btn pdf-btn" target="_blank" rel="noopener" href="emaled_pdfs/' + sr.models[i][1] + '">' + pdfBtn(sr, i) + "</a>" +
             '<div class="info"><span class="eyebrow" data-i18n="' + CATKEY[sr.cat] + '"></span><h3>' + sr.name +
             '</h3><p data-i18n="' + sr.d + '"></p><div class="chips">' + chips + "</div></div></article>";
@@ -6067,6 +6135,8 @@
         function renderStatic() {
           renderDownloads();
           renderCatalogue(currentFilter);
+          var pc = document.getElementById("picsCam");
+          if (pc) pc.innerHTML = slides("cam", "EMALED", "wide");
           renderList(document.getElementById("opSeries"), [
             "s300",
             "s500",
@@ -6085,7 +6155,7 @@
                 '<article class="feat' +
                 (i === 0 ? " big" : "") +
                 '">' +
-                ph(x[0], "") +
+                slides({ "EMALED 300": "s300", "EMALED 560": "s500", "EMALED 202": "s202" }[x[0]], x[0]) +
                 '<div class="body"><h3>' +
                 x[0] +
                 '</h3><p data-i18n="' +
