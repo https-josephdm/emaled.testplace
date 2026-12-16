@@ -7436,14 +7436,17 @@
 .nw-prev .nw-card .nw-txt{padding:16px}
 .nw-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .nw-feat .nw-clamp{-webkit-line-clamp:3}
-.nw-feat.is-open .nw-clamp,.nw-card.is-open .nw-clamp{display:block;overflow:visible}
 .nw-more{margin-top:10px;padding:6px 14px;font:700 13px var(--body);color:var(--accent);background:none;border:1px solid var(--line);border-radius:999px;cursor:pointer}
 .nw-more:hover{background:var(--surface2)}
 .nw-feat .nw-ft{white-space:pre-line}.nw-card .nw-clamp{white-space:pre-line}
-.nw-sidelist .nw-card.is-open{flex-direction:column;gap:0}
-.nw-card.is-open .nw-img{flex:none;width:100%;aspect-ratio:16/10;min-height:0;background-size:contain;background-repeat:no-repeat;background-position:center}
-.nw-card.is-open .nw-txt{padding:16px}
-.nw-prev{align-items:flex-start}
+.nw-panel{margin:auto;padding:0;width:min(820px,calc(100% - 32px));max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.nw-panel::backdrop{background:rgba(3,10,20,.72);backdrop-filter:blur(4px)}
+.nw-panel-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:10px;background:var(--surface)}
+.nw-close{width:36px;height:36px;font-size:22px;line-height:1;color:var(--ink);background:var(--surface2);border:0;border-radius:50%;cursor:pointer}
+.nw-panel-media img,.nw-panel-media video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#000}
+.nw-panel h3{font-size:clamp(22px,3vw,30px);margin:0 0 14px}
+.nw-panel-text{white-space:pre-line;color:var(--muted)}
+html:has(.nw-panel[open]){overflow:hidden}
 @media(max-width:1000px){.nw-top{grid-template-columns:1fr}.nw-sidelist{max-height:440px}.nw-prev .nw-card{flex-basis:calc((100% - 20px)/2)}}
 @media(max-width:560px){.nw-prev .nw-card{flex-basis:80%}.nw-body{padding:18px}}
 </style>
@@ -7458,12 +7461,12 @@ var DEMO=[
  {date:"2026-12-08"},{date:"2026-12-05"},{date:"2026-12-04"},{date:"2026-12-03"},{date:"2026-12-02"},{date:"2026-12-01"},
  {date:"2026-11-28"},{date:"2026-11-26"},{date:"2026-11-22"},{date:"2026-11-18"},{date:"2026-11-10"},{date:"2026-11-07"},{date:"2026-11-04"},{date:"2026-11-02"}
 ];
-var NEWS=[],ready=false,OPEN={};
+var NEWS=[],ready=false;
 var L={
- en:{latest:"Latest",more:"See more",less:"See less",empty:"No news yet. Please check back soon.",month:"This month",prev:"Previous month",title:"News headline",text:"Short summary of the news item goes here.",ph:"Image"},
- es:{latest:"Última",more:"Ver más",less:"Ver menos",empty:"Todavía no hay noticias. Vuelva pronto.",month:"Este mes",prev:"Mes anterior",title:"Titular de la noticia",text:"Aquí va un breve resumen de la noticia.",ph:"Imagen"},
- pt:{latest:"Mais recente",more:"Ver mais",less:"Ver menos",empty:"Ainda não há notícias. Volte em breve.",month:"Este mês",prev:"Mês anterior",title:"Título da notícia",text:"Aqui vai um breve resumo da notícia.",ph:"Imagem"},
- de:{latest:"Neueste",more:"Mehr anzeigen",less:"Weniger anzeigen",empty:"Noch keine Neuigkeiten. Schauen Sie bald wieder vorbei.",month:"Diesen Monat",prev:"Vormonat",title:"Nachrichtentitel",text:"Hier steht eine kurze Zusammenfassung.",ph:"Bild"}
+ en:{latest:"Latest",more:"See more",close:"Close",empty:"No news yet. Please check back soon.",month:"This month",prev:"Previous month",title:"News headline",text:"Short summary of the news item goes here.",ph:"Image"},
+ es:{latest:"Última",more:"Ver más",close:"Cerrar",empty:"Todavía no hay noticias. Vuelva pronto.",month:"Este mes",prev:"Mes anterior",title:"Titular de la noticia",text:"Aquí va un breve resumen de la noticia.",ph:"Imagen"},
+ pt:{latest:"Mais recente",more:"Ver mais",close:"Fechar",empty:"Ainda não há notícias. Volte em breve.",month:"Este mês",prev:"Mês anterior",title:"Título da notícia",text:"Aqui vai um breve resumo da notícia.",ph:"Imagem"},
+ de:{latest:"Neueste",more:"Mehr anzeigen",close:"Schließen",empty:"Noch keine Neuigkeiten. Schauen Sie bald wieder vorbei.",month:"Diesen Monat",prev:"Vormonat",title:"Nachrichtentitel",text:"Hier steht eine kurze Zusammenfassung.",ph:"Bild"}
 };
 function lang(){var l=(document.documentElement.lang||"en").slice(0,2);return L[l]?l:"en"}
 function pick(o,l,d){return o?(o[l]||o.en||d):d}
@@ -7472,11 +7475,11 @@ function safeVid(u){return /^([\w][\w.\/-]*\.(mp4|webm)$|https:\/\/firebasestora
 function fmt(d,l){try{return new Date(d+"T00:00:00").toLocaleDateString({en:"en-GB",es:"es-ES",pt:"pt-PT",de:"de-DE"}[l],{day:"numeric",month:"long",year:"numeric"})}catch(e){return d}}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function nid(n){return String(n.id||n.date)}
-function moreBtn(open,l){return '<button type="button" class="nw-more" aria-expanded="'+open+'">'+L[l][open?"less":"more"]+'</button>'}
+function moreBtn(l){return '<button type="button" class="nw-more" aria-haspopup="dialog">'+L[l].more+'</button>'}
 function card(n,l,i){
- var id=nid(n),open=!!OPEN[id];
+
  var im=safeImg(n.image),img=im?'style="background-image:url(\''+im+'\')"':'';
- return '<article class="nw-card'+(open?' is-open':'')+'" data-id="'+esc(id)+'"><div class="nw-img" '+img+'>'+(safeVid(n.video)?'<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover" src="'+esc(n.video)+'"></video>':(im?'':L[l].ph))+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p class="nw-clamp">'+esc(pick(n.text,l,L[l].text))+'</p>'+moreBtn(open,l)+'</div></article>';
+ return '<article class="nw-card" data-id="'+esc(nid(n))+'"><div class="nw-img" '+img+'>'+(safeVid(n.video)?'<video controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover" src="'+esc(n.video)+'"></video>':(im?'':L[l].ph))+'</div><div class="nw-txt"><p class="nw-date">'+fmt(n.date,l)+'</p><h4>'+esc(pick(n.title,l,L[l].title))+'</h4><p class="nw-clamp">'+esc(pick(n.text,l,L[l].text))+'</p>'+moreBtn(l)+'</div></article>';
 }
 function render(){
  if(!ready)return;
@@ -7498,21 +7501,31 @@ function render(){
  feat.querySelector(".nw-date").textContent=fmt(f.date,l);
  feat.querySelector("h3").textContent=pick(f.title,l,"");
  feat.querySelector(".nw-ft").textContent=pick(f.text,l,"");
- var fo=!!OPEN[nid(f)],fb=feat.querySelector(".nw-more");
- feat.dataset.id=nid(f);feat.classList.toggle("is-open",fo);
- fb.textContent=L[l][fo?"less":"more"];fb.setAttribute("aria-expanded",fo);
+ feat.dataset.id=nid(f);feat.querySelector(".nw-more").textContent=L[l].more;
  lm.textContent=L[l].month;
  lp.textContent=L[l].prev;
  sideEl.innerHTML=side.map(function(n,i){return card(n,l,i)}).join("");
  prevEl.innerHTML=prev.map(function(n,i){return card(n,l,i)}).join("");
 }
+var dlg=document.createElement("dialog"),paused=[];
+dlg.className="nw-panel";dlg.setAttribute("aria-labelledby","nwPanelTitle");
+document.body.appendChild(dlg);
+function openPanel(n){
+ var l=lang(),vid=safeVid(n.video),im=safeImg(n.image);
+ var media=vid?'<video controls autoplay playsinline src="'+esc(vid)+'"></video>':(im?'<img src="'+im+'" alt="">':'');
+ dlg.innerHTML='<div class="nw-panel-bar"><button type="button" class="nw-close" aria-label="'+L[l].close+'">&times;</button></div><div class="nw-panel-media">'+media+'</div><div class="nw-body"><p class="nw-date">'+fmt(n.date,l)+'</p><h3 id="nwPanelTitle">'+esc(pick(n.title,l,L[l].title))+'</h3><p class="nw-panel-text">'+esc(pick(n.text,l,L[l].text))+'</p></div>';
+ paused=[].filter.call(document.querySelectorAll("#nwRoot video"),function(v){return !v.paused});
+ paused.forEach(function(v){v.pause()});
+ dlg.showModal();dlg.scrollTop=0;
+}
 document.getElementById("nwRoot").addEventListener("click",function(e){
  var b=e.target.closest(".nw-more");if(!b)return;
- var box=b.closest("[data-id]"),open=box.classList.toggle("is-open");
- OPEN[box.dataset.id]=open;
- b.setAttribute("aria-expanded",open);b.textContent=L[lang()][open?"less":"more"];
- if(!open)box.scrollIntoView({block:"nearest"});
+ var id=b.closest("[data-id]").dataset.id,n=NEWS.filter(function(x){return nid(x)===id})[0];
+ if(n)openPanel(n);
 });
+dlg.addEventListener("click",function(e){if(e.target===dlg||e.target.closest(".nw-close"))dlg.close()});
+dlg.addEventListener("close",function(){dlg.innerHTML="";paused.forEach(function(v){v.play().catch(function(){})})});
+addEventListener("hashchange",function(){if(dlg.open)dlg.close()});
 window.emaledNews={set:function(a){NEWS=a;ready=true;render()},demo:function(){NEWS=DEMO;ready=true;render()}};
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
