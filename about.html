@@ -7487,5 +7487,20 @@
     });
   })();
 </script>
+<style>
+/* About page layout */
+section.band:has(.about-photo) > * { align-items: center; }
+section.band:has(.about-photo) { padding-block: clamp(32px, 5vw, 64px); }
+section.band:has(.ref-logo) { padding-bottom: 0; }
+section.band:has(.ref-logo) + section.band { padding-top: 20px !important; }
+section.band:has(.ref-logo) .grid,
+section.band:has(.ref-logo) + section.band .grid { gap: 20px; }
+.ref-logo { justify-self: stretch; display: flex; align-items: center; justify-content: center; min-height: 200px; padding: 28px; border-radius: var(--radius); }
+.ref-logo img { width: min(100%, 320px); height: 150px; object-fit: contain; }
+@media (max-width: 600px) {
+  .ref-logo { min-height: 150px; padding: 20px; }
+  .ref-logo img { height: 110px; }
+}
+</style>
 </body>
 </html>
