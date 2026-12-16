@@ -58,6 +58,7 @@
         object-fit: contain;
         padding: 14px;
         box-sizing: border-box;
+        transition: opacity 0.8s ease-in-out;
       }
       #catalogue .series:has(.pdf-btn) .ph.slides img {
         padding-top: 68px;
@@ -5845,15 +5846,20 @@
             next.onload = function () {
               var img = el.querySelector("img");
               el.setAttribute("data-n", n);
-              img.src = next.src;
-              if (img.animate) img.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+              img.style.opacity = "0"; /* fade out */
+              setTimeout(function () {
+                img.onload = function () {
+                  img.style.opacity = "1"; /* fade in */
+                };
+                img.src = next.src;
+              }, 800);
             };
             next.onerror = function () {
               el.setAttribute("data-n", n); /* missing file: move on to the next one */
             };
             next.src = picSrc(list[n]);
           });
-        }, 3000);
+        }, 4000);
 
         var CFG = {
           single: "c_single",
