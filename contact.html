@@ -6351,12 +6351,15 @@
               document.getElementById("fMail").value.trim(),
             );
           st.className = "status on " + (ok ? "ok" : "err");
-          st.textContent = ok ? "Your email app should now open with your message. Please press Send there. If nothing opens, write to Allroudhandwerker.es@gmail.com or use WhatsApp: +34 621 29 44 81." : "Please fill in all required fields (*), enter a valid email and accept Data Protection.";
+          st.textContent = ok ? "WhatsApp should now open with your message. Please press Send there. If nothing opens, use WhatsApp: +34 621 29 44 81." : "Please fill in all required fields (*), enter a valid email and accept Data Protection.";
           if (ok) {
             var v = function (id) { return document.getElementById(id).value.trim(); };
-            window.location.href = "mailto:Allroudhandwerker.es@gmail.com?subject=" +
-              encodeURIComponent("Website enquiry from " + v("fName")) + "&body=" +
-              encodeURIComponent(v("fMsg") + "\n\nName: " + v("fName") + "\nEmail: " + v("fMail") + "\nPhone: " + v("fTel"));
+            var body = v("fMsg") + "\n\nName: " + v("fName") + "\nEmail: " + v("fMail") + "\nPhone: " + v("fTel");
+            var waUrl = "https://wa.me/34621294481?text=" + encodeURIComponent("Website enquiry from " + v("fName") + "\n\n" + body);
+            var w = window.open(waUrl, "_blank");
+            if (!w) {
+              window.location.href = waUrl;
+            }
           }
         });
 
