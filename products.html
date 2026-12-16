@@ -63,9 +63,35 @@
       #catalogue .series:has(.pdf-btn) .ph.slides img {
         padding-top: 68px;
       }
-      #picsCam .ph {
-        max-width: 520px;
-        margin-top: 12px !important;
+      /* camera card: same photo-and-text layout as the product cards */
+      .cam-card {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        margin: 22px 0 28px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .cam-card .ph {
+        aspect-ratio: auto;
+        height: 100%;
+        min-height: 260px;
+        border-radius: 0;
+      }
+      .cam-text {
+        padding: clamp(20px, 3vw, 32px);
+        display: grid;
+        gap: 14px;
+        align-content: center;
+      }
+      @media (max-width: 760px) {
+        .cam-card {
+          grid-template-columns: 1fr;
+        }
+        .cam-card .ph {
+          min-height: 200px;
+        }
       }
 </style>
   </head>
@@ -3037,6 +3063,13 @@
             ></button>
           </div>
           <div id="catalogue"></div>
+          <div class="cam-card">
+            <div id="picsCam"></div>
+            <div class="cam-text">
+              <h3 data-i18n="cam_h"></h3>
+              <p class="muted" data-i18n="cam_p"></p>
+            </div>
+          </div>
           <div class="spec-card">
             <h3 data-i18n="tb_h"></h3>
             <p class="muted" data-i18n="tb_p"></p>
@@ -3051,11 +3084,6 @@
             <div class="link-row">
               <a class="btn ghost" href="downloads.html" data-i18n="dl_btn"></a>
             </div>
-          </div>
-          <div class="spec-card" style="margin-top: 28px">
-            <h3 data-i18n="cam_h"></h3>
-            <p class="muted" data-i18n="cam_p"></p>
-            <div id="picsCam"></div>
           </div>
         </section>
       </div>
