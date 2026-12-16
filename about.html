@@ -43,6 +43,21 @@
         }
       }
     </style>
+  <style>
+      .about-photo{display:block;width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+      .ref-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
+      .ref-logo{background:#fff;border-radius:10px;padding:14px 18px;justify-self:start}
+      .ref-logo img{display:block;height:56px;width:auto;max-width:100%}
+    </style>
+    <script>
+      /* if a picture is not in about/, try pictures/about/ */
+      document.addEventListener("error", function (e) {
+        var i = e.target;
+        if (i.tagName !== "IMG" || !i.hasAttribute("data-about") || i.dataset.retry) return;
+        i.dataset.retry = "1";
+        i.src = "pictures/" + i.getAttribute("src");
+      }, true);
+    </script>
   </head>
   <body>
     <title>EMALED®</title>
@@ -3012,36 +3027,19 @@
               <p class="muted">EMALED <span data-i18n="about_p1"></span></p>
               <p class="muted" data-i18n="about_p2"></p>
             </div>
-            <div class="ph wide">
-              <svg
-                viewBox="0 0 120 90"
-                fill="none"
-                stroke="currentColor"
-                style="color: var(--ph-ink)"
-              >
-                <circle cx="60" cy="52" r="22" />
-                <circle cx="60" cy="52" r="8" />
-                <path d="M60 8v22" />
-              </svg>
-              <figcaption>
-                <span data-i18n="ph_label"></span
-                ><span data-i18n="ph_team"></span>
-              </figcaption>
-            </div>
+            <img class="about-photo" data-about src="about/emaled%20company.jpg" alt="EMALED company building" />
           </div>
         </section>
         <section class="band wrap" style="padding-top: 0">
           <div class="grid">
             <div class="card">
               <span class="eyebrow" data-i18n="about_dist_h"></span>
-              <h3 data-i18n="about_dist_t"></h3>
-              <p>EMALED <span data-i18n="about_dist_p"></span></p>
-              <div class="ph" style="aspect-ratio: 16/6; margin-top: 6px">
-                <figcaption>
-                  <span data-i18n="ph_label"></span
-                  ><span data-i18n="ph_auth"></span>
-                </figcaption>
+              <div class="ref-logo">
+                <img data-about src="about/cirumed.svg" alt="Cirumed Clinic" />
               </div>
+              <h3 data-i18n="about_dist_t"></h3>
+              <p data-i18n="about_dist_p"></p>
+              <a class="more-link" href="https://cirumed.es" target="_blank" rel="noopener">cirumed.es</a>
             </div>
             <div class="card">
               <span class="eyebrow" data-i18n="about_man_h"></span>
@@ -4188,7 +4186,7 @@
               "EMA-LED was one of the first companies in the industry to see what LED technology brings to operating and examination lights. Its engineers work with experienced surgeons to understand what users need and build it into the lights. A showroom at the Obernburg am Main site, in the middle of Germany, shows the range.",
             ab_ref_h: "Reference installations",
             ab_ref_p:
-              "Photos of EMALED lights in operating rooms will be shown here.",
+              "EMALED lights in operating rooms.",
             ph_ref: "Installation photo",
             datasheet: "Data sheet (DE)",
             foot_dl: "Catalogue and downloads",
@@ -4293,10 +4291,10 @@
               "supplies hospitals, clinics and medical practices with surgical lights, examination lights and ceiling supply units.",
             about_p2:
               "We bring a German manufacturer's full range to Spain and Portugal and look after it from the first enquiry to daily use: planning, delivery, installation, training and support.",
-            about_dist_h: "Exclusive distribution",
-            about_dist_t: "Authorised for Spain and Portugal",
+            about_dist_h: "Reference",
+            about_dist_t: "Cirumed Clinic, Marbella",
             about_dist_p:
-              "holds the exclusive distribution rights for EMALED products in Spain and Portugal. The authorisation letter from EMA-LED GmbH will be shown here.",
+              "Cirumed Clinic is a plastic, aesthetic and reconstructive surgery clinic in Marbella, led by Dr. Alexander Aslani. It has two operating theatres and eight suites.",
             about_man_h: "The manufacturer",
             about_man_p:
               "EMA-LED GmbH has made LED operating and examination lights since 2006. Its products meet the requirements of Regulation (EU) 2017/745 (MDR), the German MPDG and further medical standards.",
@@ -4621,7 +4619,7 @@
               "EMA-LED fue una de las primeras empresas del sector en ver lo que aporta la tecnología LED a las lámparas quirúrgicas y de exploración. Sus ingenieros trabajan con cirujanos experimentados para entender lo que necesitan los usuarios e incorporarlo a las lámparas. Un showroom en la sede de Obernburg am Main, en el centro de Alemania, muestra la gama.",
             ab_ref_h: "Instalaciones de referencia",
             ab_ref_p:
-              "Aquí se mostrarán fotos de lámparas EMALED en quirófanos.",
+              "Lámparas EMALED en quirófanos.",
             ph_ref: "Foto de instalación",
             datasheet: "Ficha técnica (DE)",
             foot_dl: "Catálogo y descargas",
@@ -4727,10 +4725,10 @@
               "suministra a hospitales, clínicas y consultas lámparas quirúrgicas, lámparas de exploración y unidades de suministro de techo.",
             about_p2:
               "Traemos la gama completa de un fabricante alemán a España y Portugal y la acompañamos desde la primera consulta hasta el uso diario: planificación, entrega, instalación, formación y soporte.",
-            about_dist_h: "Distribución exclusiva",
-            about_dist_t: "Autorizados para España y Portugal",
+            about_dist_h: "Referencia",
+            about_dist_t: "Cirumed Clinic, Marbella",
             about_dist_p:
-              "posee los derechos exclusivos de distribución de los productos EMALED en España y Portugal. Aquí se mostrará la carta de autorización de EMA-LED GmbH.",
+              "Cirumed Clinic es una clínica de cirugía plástica, estética y reparadora en Marbella, dirigida por el Dr. Alexander Aslani. Cuenta con dos quirófanos y ocho suites.",
             about_man_h: "El fabricante",
             about_man_p:
               "EMA-LED GmbH fabrica lámparas quirúrgicas y de exploración LED desde 2006. Sus productos cumplen los requisitos del Reglamento (UE) 2017/745 (MDR), la ley alemana MPDG y otras normas médicas.",
@@ -5055,7 +5053,7 @@
               "A EMA-LED foi uma das primeiras empresas do setor a ver o que a tecnologia LED traz aos focos cirúrgicos e de exame. Os seus engenheiros trabalham com cirurgiões experientes para perceber o que os utilizadores precisam e incorporá-lo nos focos. Um showroom na sede em Obernburg am Main, no centro da Alemanha, mostra a gama.",
             ab_ref_h: "Instalações de referência",
             ab_ref_p:
-              "Aqui serão mostradas fotos de focos EMALED em blocos operatórios.",
+              "Focos EMALED em blocos operatórios.",
             ph_ref: "Foto de instalação",
             datasheet: "Ficha técnica (DE)",
             foot_dl: "Catálogo e transferências",
@@ -5160,10 +5158,10 @@
               "fornece a hospitais, clínicas e consultórios focos cirúrgicos, focos de exame e unidades de abastecimento de teto.",
             about_p2:
               "Trazemos a gama completa de um fabricante alemão para Espanha e Portugal e acompanhamo-la desde o primeiro contacto até à utilização diária: planeamento, entrega, instalação, formação e apoio.",
-            about_dist_h: "Distribuição exclusiva",
-            about_dist_t: "Autorizados para Espanha e Portugal",
+            about_dist_h: "Referência",
+            about_dist_t: "Cirumed Clinic, Marbella",
             about_dist_p:
-              "detém os direitos exclusivos de distribuição dos produtos EMALED em Espanha e Portugal. A carta de autorização da EMA-LED GmbH será apresentada aqui.",
+              "A Cirumed Clinic é uma clínica de cirurgia plástica, estética e reconstrutiva em Marbella, dirigida pelo Dr. Alexander Aslani. Dispõe de dois blocos operatórios e oito suites.",
             about_man_h: "O fabricante",
             about_man_p:
               "A EMA-LED GmbH fabrica focos cirúrgicos e de exame LED desde 2006. Os seus produtos cumprem os requisitos do Regulamento (UE) 2017/745 (MDR), da lei alemã MPDG e de outras normas médicas.",
@@ -5488,7 +5486,7 @@
               "EMA-LED war eines der ersten Unternehmen der Branche, das den Nutzen der LED-Technik für OP- und Untersuchungsleuchten erkannt hat. Die Ingenieure arbeiten mit erfahrenen Operateuren zusammen, um die Wünsche der Anwender zu verstehen und in den Leuchten umzusetzen. Ein Showroom am Standort Obernburg am Main, in der Mitte Deutschlands, zeigt das Sortiment.",
             ab_ref_h: "Referenzinstallationen",
             ab_ref_p:
-              "Hier erscheinen Fotos von EMALED-Leuchten in Operationssälen.",
+              "EMALED-Leuchten in Operationssälen.",
             ph_ref: "Installationsfoto",
             datasheet: "Datenblatt (DE)",
             foot_dl: "Katalog und Downloads",
@@ -5594,10 +5592,10 @@
               "beliefert Krankenhäuser, Kliniken und Praxen mit Operationsleuchten, Untersuchungsleuchten und Deckenversorgungseinheiten.",
             about_p2:
               "Wir bringen das gesamte Sortiment eines deutschen Herstellers nach Spanien und Portugal und begleiten es von der ersten Anfrage bis zum täglichen Einsatz: Planung, Lieferung, Installation, Training und Support.",
-            about_dist_h: "Exklusivvertrieb",
-            about_dist_t: "Autorisiert für Spanien und Portugal",
+            about_dist_h: "Referenz",
+            about_dist_t: "Cirumed Clinic, Marbella",
             about_dist_p:
-              "besitzt die exklusiven Vertriebsrechte für EMALED-Produkte in Spanien und Portugal. Das Autorisierungsschreiben der EMA-LED GmbH wird hier gezeigt.",
+              "Die Cirumed Clinic ist eine Klinik für plastische, ästhetische und rekonstruktive Chirurgie in Marbella unter der Leitung von Dr. Alexander Aslani. Sie verfügt über zwei Operationssäle und acht Suiten.",
             about_man_h: "Der Hersteller",
             about_man_p:
               "Die EMA-LED GmbH fertigt seit 2006 LED-Operations- und Untersuchungsleuchten. Die Produkte erfüllen die Anforderungen der Verordnung (EU) 2017/745 (MDR), des MPDG und weiterer medizinischer Standards.",
@@ -6262,11 +6260,10 @@
               .join("") +
             "</tbody>";
           var rg = "";
-          for (var j = 0; j < 3; j++) {
+          for (var j = 1; j <= 3; j++) {
             rg +=
-              '<figure class="ph" style="margin:0">' +
-              lampGlyph() +
-              '<figcaption><span data-i18n="ph_label"></span><span data-i18n="ph_ref"></span></figcaption></figure>';
+              '<img class="ref-photo" data-about src="about/install' + j +
+              '.png" alt="EMALED installation ' + j + '" />';
           }
           document.getElementById("refGrid").innerHTML = rg;
         }
